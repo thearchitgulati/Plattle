@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+
+const sans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans" });
+const serif = Source_Serif_4({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-source-serif" });
 
 export const metadata: Metadata = {
   title: "Zomato Lite: know what to order before you go",
@@ -9,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
-        <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4">
+        <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
           <header className="flex items-baseline justify-between py-5">
             <Link href="/" className="whitespace-nowrap font-display text-2xl font-bold italic">Zomato Lite</Link>
-            <span className="label text-right max-[359px]:hidden">real meals, real talk</span>
+            <span className="label hidden text-right sm:block">real meals, real talk</span>
           </header>
           <main className="flex-1">{children}</main>
           <footer className="py-8 text-center text-xs text-muted">

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReviewForm } from "@/components/review-form";
 import { getRestaurant } from "@/lib/queries";
@@ -10,9 +9,8 @@ export default async function ReviewScreen({ params }: { params: Promise<{ resta
   if (!r) notFound();
 
   return (
-    <>
-      <Link href={`/restaurant/${r.id}`} className="back">← Back to reviews</Link>
+    <div className="mx-auto max-w-xl pb-8">
       <ReviewForm restaurantId={r.id} restaurantName={r.name} />
-    </>
+    </div>
   );
 }

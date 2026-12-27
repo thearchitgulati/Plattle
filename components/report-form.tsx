@@ -30,7 +30,7 @@ export function ReportForm({ reviewId }: { reviewId: number }) {
       <fieldset className="space-y-2">
         <legend className="mb-2 font-semibold">Why are you reporting it?</legend>
         {["Spam", "Offensive", "Not about this place", "Something else"].map((r) => (
-          <label key={r} className="flex items-center gap-3 border-2 border-ink bg-paper p-3 has-checked:bg-marker">
+          <label key={r} className="flex items-center gap-3 min-h-12 border-[1.5px] border-field bg-paper p-3 has-checked:bg-marker">
             <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-ink" />
             {r}
           </label>

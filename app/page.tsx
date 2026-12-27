@@ -19,7 +19,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
 
   return (
     <>
-      <div className="flex flex-wrap gap-x-5 gap-y-3">
+      <h1 className="mt-2 text-balance font-display text-[1.75rem] font-bold leading-tight sm:text-4xl">
+        Know <span className="whitespace-nowrap bg-marker px-1 italic">what to order</span> before you go.
+      </h1>
+      <p className="mt-2 text-muted">Short, honest reviews from people who ate there.</p>
+
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
         <QuerySelect
           label="City"
           value={city ?? ""}
@@ -29,41 +34,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           ]}
         />
         <QuerySelect
-          label="Show"
+          label="Sort"
           value={order}
           options={(Object.keys(ORDERS) as Order[]).map((key) => ({ value: key, label: ORDERS[key], href: link(key, city) }))}
         />
       </div>
-
-      <h1 className="mt-7 text-balance font-display text-4xl font-bold leading-tight sm:text-5xl">
-        Know <span className="bg-marker px-1 italic">what to order</span> before you go.
-      </h1>
-      <p className="mt-3 font-display text-lg text-muted">
-        Short, honest reviews from people who ate there{city ? ` in ${city}` : ""}.
+      <p role="status" className="mt-4 text-sm text-muted">
+        {restaurants.length} {restaurants.length === 1 ? "place" : "places"}{city ? ` in ${city}` : ""}
       </p>
 
-      <ol className="mt-6 grid gap-6 sm:grid-cols-2">
+      <ol className="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {restaurants.map((r, i) => {
           const top = order === "best" && i === 0 && r.totalReviews > 0 && !r.isSample;
           return (
-            <li key={r.id} className={top ? "sm:col-span-2" : ""}>
-              <Link href={`/restaurant/${r.id}`} className="group flex h-full flex-col transition-transform hover:-rotate-1 motion-reduce:transform-none">
+            <li key={r.id} className={`min-w-0 ${top ? "sm:col-span-2" : ""}`}>
+              <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col hover:drop-shadow-lg">
                 <div className="relative">
-                  <Photo src={r.photoUrl} className={`w-full ${top ? "h-56 sm:h-72" : "h-40"}`} />
-                  {top && <p className="absolute left-0 top-4 bg-marker px-3 py-1 text-xs font-bold uppercase tracking-widest">★ Top pick</p>}
+                  <Photo src={r.photoUrl} className={`w-full ${top ? "h-44 sm:h-56" : "h-44"}`} />
+                  {top && <p className="absolute left-0 top-3 bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
                   <span className="absolute -bottom-7 right-4 z-20 rounded-full bg-paper"><Stamp value={r.averageRating} /></span>
                 </div>
                 <div className="ticket flex-1">
-                  <h2 className="pr-16 font-display text-2xl font-bold group-hover:underline">{r.name}</h2>
-                  <p className="label mt-1">{r.cuisine} / {r.area}, {r.city} {r.isSample && <SampleTag />}</p>
-                  {r.topDish && <p className="mt-3 text-sm">Must try: <span className="bg-marker px-1 font-bold">{r.topDish}</span></p>}
-                  <p className="perforation mt-3 line-clamp-2 break-words pt-3 font-display italic">
-                    {r.latestComment ? `“${r.latestComment}”` : "No reviews yet. Been here? Go first."}
-                  </p>
-                  {r.totalReviews > 0 && (
-                    <p className="mt-2 text-xs text-muted">
-                      {r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · only a few reviews so far"}
-                    </p>
+                  <h2 className="break-words pr-16 font-display text-xl font-bold group-hover:underline">{r.name}</h2>
+                  <p className="mt-0.5 pr-16 text-sm text-muted">{r.area}, {r.city} · {r.cuisine} {r.isSample && <SampleTag />}</p>
+                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-marker px-1 font-bold">{r.topDish}</span></p>}
+                  {r.latestComment ? (
+                    <>
+                      <p className="perforation mt-3 line-clamp-2 break-words pt-3 font-display italic">“{r.latestComment}”</p>
+                      <p className="mt-2 text-sm text-muted">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
+                    </>
+                  ) : (
+                    <p className="perforation mt-3 pt-3 font-semibold underline underline-offset-4">Add the first review →</p>
                   )}
                 </div>
               </Link>
@@ -71,7 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           );
         })}
       </ol>
-      <p className="mt-6 text-center text-xs text-muted">
+      <p className="mt-6 text-center text-sm text-muted">
         “Sample” places are made up to show how the app works. Photos show dishes, not the restaurants; credits are on each place&rsquo;s page.
       </p>
     </>

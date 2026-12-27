@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
@@ -26,10 +27,30 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
   }, [unsent]);
 
   const short = COMMENT_MIN - comment.trim().length;
-  const missing = rating === 0 ? "Choose how it was to continue." : short > 0 ? `Write ${short} more ${short === 1 ? "character" : "characters"}.` : null;
+  // Tags count as praise or complaint depending on the rating, so the question has to match it.
+  const mood = (n: number) => (n >= 4 ? "liked" : n === 3 || n === 0 ? "neutral" : "poor");
+  const question = { liked: "What did you like?", neutral: "What was it about?", poor: "What let you down?" }[mood(rating)];
+
+  function rate(n: number) {
+    if (rating !== 0 && mood(n) !== mood(rating)) setTags([]);
+    setRating(n);
+    setError(null);
+  }
+
+  function missing() {
+    if (rating === 0) return { id: "rating-5", message: "Choose how it was." };
+    if (short > 0) return { id: "comment", message: `Write at least ${COMMENT_MIN} characters.` };
+    return null;
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    const gap = missing();
+    if (gap) {
+      setError(gap.message);
+      document.getElementById(gap.id)?.focus();
+      return;
+    }
     setError(null);
     setStatus("sending");
     requestId.current ??= crypto.randomUUID(); // kept for retries, so one form posts once
@@ -42,7 +63,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
       const body = await res.json();
       if (res.ok) {
         setStatus("sent");
-        router.push(`/restaurant/${restaurantId}?posted=${body.reviewId}`);
+        router.replace(`/restaurant/${restaurantId}?posted=${body.reviewId}`); // Back should not return to a sent form
         router.refresh();
         return;
       }
@@ -54,57 +75,76 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
   }
 
   return (
-    <form onSubmit={submit} className="ticket mt-4">
-      <p className="label">You’re reviewing</p>
-      <h1 className="font-display text-3xl font-bold">{restaurantName}</h1>
+    <>
+      <Link
+        href={`/restaurant/${restaurantId}`}
+        className="back"
+        onClick={(e) => {
+          if (unsent && !window.confirm("Leave without posting? Your review will be lost.")) e.preventDefault();
+        }}
+      >
+        ← Back to reviews
+      </Link>
 
-      <fieldset className="perforation mt-5 pt-4">
-        <legend className="sr-only">Your rating</legend>
-        <p className="label mb-2">How was it?</p>
-        {[5, 4, 3, 2, 1].map((n) => (
-          <label key={n} className="flex cursor-pointer items-center gap-3 px-1 py-2.5 has-checked:bg-marker has-focus-visible:outline-2">
-            <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="peer sr-only" />
-            <span aria-hidden className="flex size-6 items-center justify-center border-2 border-ink font-bold">{rating === n ? "✓" : ""}</span>
-            <span className="flex-1 font-display text-xl">{VERDICTS[n - 1]}</span>
-            <span className="text-sm">{n}/5</span>
+      <div className="lift mt-2">
+        <form onSubmit={submit} noValidate className="ticket">
+          <p className="label">You’re reviewing</p>
+          <h1 className="break-words font-display text-3xl font-bold">{restaurantName}</h1>
+
+          <fieldset className="perforation mt-4 pt-4">
+            <legend className="sr-only">How was it?</legend>
+            <p aria-hidden className="label mb-1">How was it?</p>
+            <div className="divide-y divide-rule/60">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <label key={n} className="flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:bg-marker has-focus-visible:outline-2">
+                  <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} className="peer sr-only" />
+                  <span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-ink">
+                    {rating === n && <span className="size-3 rounded-full bg-ink" />}
+                  </span>
+                  <span className="flex-1 font-display text-lg">{VERDICTS[n - 1]}</span>
+                  <span className="font-ticket text-sm">{n}/5</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="perforation mt-4 pt-4">
+            <legend className="sr-only">{question}</legend>
+            <p aria-hidden className="label mb-2">{question} (optional)</p>
+            <div className="flex flex-wrap gap-2">
+              {TAGS.map((tag) => (
+                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-field px-4 has-checked:border-ink has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
+                  <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
+                  {tags.includes(tag) && <span aria-hidden className="mr-1">✓</span>}
+                  {tag}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <label className="perforation mt-4 block pt-4">
+            <span className="label">Tell us more</span>
+            <textarea id="comment" value={comment} onChange={(e) => { setComment(e.target.value); setError(null); }} rows={5} maxLength={1000} placeholder="What was great? What should people skip?" aria-describedby="comment-hint" className="field" />
           </label>
-        ))}
-      </fieldset>
+          <p id="comment-hint" className="mt-1 text-sm text-muted">{short > 0 ? `At least ${COMMENT_MIN} characters` : "✓ Good to post"}</p>
 
-      <fieldset className="perforation mt-4 pt-4">
-        <legend className="sr-only">What stood out</legend>
-        <p className="label mb-2">What stood out? Pick any</p>
-        <div className="flex flex-wrap gap-2 text-sm">
-          {TAGS.map((tag) => (
-            <label key={tag} className="cursor-pointer border-2 border-ink px-3 py-2 has-checked:bg-marker has-focus-visible:outline-2">
-              <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
-              {tag}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <label className="mt-5 block">
+            <span className="label">Which dish did you have? (optional)</span>
+            <input value={dish} onChange={(e) => setDish(e.target.value)} maxLength={40} placeholder="The one you would order again" className="field" />
+          </label>
 
-      <label className="perforation mt-4 block pt-4">
-        <span className="label">Tell us more</span>
-        <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={4} maxLength={1000} placeholder="What was great? What should people skip?" className="field" />
-      </label>
+          <label className="mt-5 block">
+            <span className="label">Your name (optional, everyone sees it)</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" placeholder="Guest" className="field" />
+          </label>
 
-      <label className="mt-5 block">
-        <span className="label">Which dish did you have? (optional)</span>
-        <input value={dish} onChange={(e) => setDish(e.target.value)} maxLength={40} placeholder="Paneer burrito" className="field" />
-      </label>
+          {error && <p role="alert" className="mt-4 bg-marker p-3 font-bold">{error}</p>}
 
-      <label className="mt-5 block">
-        <span className="label">Your name (optional, everyone sees it)</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" placeholder="Guest" className="field" />
-      </label>
-
-      {error && <p role="alert" className="mt-4 bg-marker p-2 font-bold">{error}</p>}
-
-      <button type="submit" disabled={missing !== null || status !== "editing"} className="button mt-6">
-        {status === "sent" ? "Posted!" : status === "sending" ? "Posting…" : "Post review"}
-      </button>
-      {missing && <p className="mt-3 text-center text-xs text-muted">{missing}</p>}
-    </form>
+          <button type="submit" disabled={status !== "editing"} className="button mt-6">
+            {status === "sent" ? "Posted!" : status === "sending" ? "Posting…" : "Post review"}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

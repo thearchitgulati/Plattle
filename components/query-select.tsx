@@ -13,9 +13,9 @@ export function QuerySelect({ label, value, options }: {
   const [pending, startTransition] = useTransition();
 
   return (
-    <label className="flex items-center gap-2 text-xs">
+    <label className="block min-w-0">
       <span className="label">{label}</span>
-      <span className="relative">
+      <span className="relative mt-1 block">
         <select
           value={value}
           aria-busy={pending}
@@ -23,7 +23,7 @@ export function QuerySelect({ label, value, options }: {
             const next = options.find((o) => o.value === e.target.value);
             if (next) startTransition(() => router.push(next.href, { scroll: false }));
           }}
-          className="cursor-pointer appearance-none border-2 border-ink bg-paper py-2 pl-3 pr-9 text-sm font-bold shadow-[3px_3px_0_var(--color-marker)] focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="h-11 w-full cursor-pointer appearance-none border-[1.5px] border-ink bg-paper pl-3 pr-9 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>

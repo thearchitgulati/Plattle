@@ -1,6 +1,6 @@
 export default function Privacy() {
   return (
-    <div className="ticket space-y-3 text-sm">
+    <div className="ticket mx-auto max-w-xl space-y-3 text-sm">
       <h1 className="font-display text-2xl font-bold">Privacy</h1>
       <p>When you post a review we store your rating, your comment, any dish and tags you add, the time, and your name if you type one. Everyone can see these.</p>
       <p>When you report a review we store the reason and the time.</p>
