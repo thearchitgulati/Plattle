@@ -1,6 +1,6 @@
 // Every number, ranking and ordering in the app is worked out here.
 import { db, isId } from "./db";
-import type { Order, RestaurantCard, RestaurantPage, Review, Sort } from "./types";
+import type { HeroPick, Order, RestaurantCard, RestaurantPage, Review, Sort } from "./types";
 
 export async function listCities() {
   const rows = await db()`SELECT DISTINCT city FROM restaurants WHERE is_listed ORDER BY city`;
@@ -116,4 +116,37 @@ export async function getRestaurant(
     reviews,
     listed: listed as Review[],
   };
+}
+
+// Real totals for the home hero, plus one well-liked place picked afresh on each visit.
+export async function getHero(city: string | null = null) {
+  const sql = db();
+  const [[totals], [pick]] = await Promise.all([
+    sql`
+      SELECT COUNT(DISTINCT r.id)::int AS places, COUNT(DISTINCT r.city)::int AS cities, COUNT(v.id)::int AS reviews
+      FROM restaurants r LEFT JOIN visible_reviews v ON v.restaurant_id = r.id
+      WHERE r.is_listed AND (${city}::text IS NULL OR r.city = ${city}::text)`,
+    sql`
+      SELECT r.id, r.name, r.area, r.city, r.photo_url AS "photoUrl",
+             s.average AS "averageRating", s.total AS "totalReviews", s.liked AS "likedCount",
+             d.dish, q.comment, COALESCE(q.reviewer_name, 'Guest') AS "reviewerName"
+      FROM restaurants r
+      CROSS JOIN LATERAL (
+        SELECT ROUND(AVG(rating), 1)::float AS average, COUNT(*)::int AS total,
+               COUNT(*) FILTER (WHERE rating >= 4)::int AS liked
+        FROM visible_reviews WHERE restaurant_id = r.id
+      ) s
+      JOIN LATERAL (
+        SELECT MIN(dish) AS dish FROM visible_reviews
+        WHERE restaurant_id = r.id AND rating >= 4 AND dish IS NOT NULL
+        GROUP BY LOWER(dish) ORDER BY COUNT(*) DESC, MAX(created_at) DESC LIMIT 1
+      ) d ON TRUE
+      JOIN LATERAL (
+        SELECT comment, reviewer_name FROM visible_reviews
+        WHERE restaurant_id = r.id AND rating >= 4 ORDER BY created_at DESC LIMIT 1
+      ) q ON TRUE
+      WHERE r.is_listed AND s.average >= 4 AND (${city}::text IS NULL OR r.city = ${city}::text)
+      ORDER BY RANDOM() LIMIT 1`,
+  ]);
+  return { ...(totals as { places: number; cities: number; reviews: number }), pick: (pick ?? null) as HeroPick | null };
 }

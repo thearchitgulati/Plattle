@@ -142,6 +142,16 @@ select:active { transform: scale(0.97); }
 .row:active, .choice:active { transform: scale(0.98); }
 a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 
+/* The hero ticket sits on two loose slips that fan out under the pointer. */
+.slip { position: absolute !important; inset: 1.5rem 0.75rem 0.5rem; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+.slip-left { transform: rotate(-5deg); }
+.slip-right { transform: rotate(4deg); }
+@media (hover: hover) {
+  .deck:hover .slip-left { transform: rotate(-9deg) translateX(-6px); }
+  .deck:hover .slip-right { transform: rotate(8deg) translateX(6px); }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
 /* Cards rise in as the page opens. Uses translate, so it never fights the hover transform. */
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 .rise { animation: rise .45s ease-out backwards; }

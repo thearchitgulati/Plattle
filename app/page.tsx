@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Hero } from "@/components/hero";
 import { Photo } from "@/components/photo";
 import { QuerySelect } from "@/components/query-select";
 import { Stamp } from "@/components/rating";
 import { tint } from "@/components/tints";
-import { listCities, listRestaurants } from "@/lib/queries";
+import { getHero, listCities, listRestaurants } from "@/lib/queries";
 import { ORDERS, type Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -16,17 +17,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   const order: Order = query.by === "busy" || query.by === "fresh" ? query.by : "best";
   const cities = await listCities();
   const city = cities.find((c) => c === query.city) ?? null;
-  const restaurants = await listRestaurants(order, city);
+  const [restaurants, hero] = await Promise.all([listRestaurants(order, city), getHero(city)]);
 
   return (
     <>
-      <div className="py-3 sm:py-6">
-        <h1 className="max-w-2xl text-balance font-display text-[2.125rem] font-extrabold leading-tight tracking-tight sm:text-5xl">
-          Know <span className="whitespace-nowrap rounded-lg bg-marker px-1.5 text-ink">what to order</span> before you go.
-        </h1>
-        <p className="mt-2 text-lg text-muted">Short, honest reviews from people who ate there.</p>
-      </div>
+      <Hero city={city} {...hero} />
 
+      <ul className="ticket grid gap-4 sm:grid-cols-3">
+        {[
+          ["No sign-up", "A rating and one line is enough to post."],
+          ["The score adds up", "Every place shows how its reviews split."],
+          ["Readers keep it clean", "Three reports hide a review."],
+        ].map(([title, text]) => (
+          <li key={title}>
+            <p className="font-display font-bold">{title}</p>
+            <p className="text-sm text-muted">{text}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2 id="places" className="mt-10 scroll-mt-20 font-display text-2xl font-bold tracking-tight">All places</h2>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
         <QuerySelect
           label="City"
