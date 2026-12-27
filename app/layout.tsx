@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
           <main className="flex-1 pt-3">{children}</main>
           <footer className="py-8 text-center text-xs text-muted">
-            A student project, not connected with Zomato. <Link href="/privacy" className="underline">Privacy</Link>
+            A student project, not connected with Zomato. Demo: some restaurants and their reviews are fictional. <Link href="/privacy" className="underline">Privacy</Link>
           </footer>
         </div>
       </body>
