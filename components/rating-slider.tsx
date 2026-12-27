@@ -20,8 +20,31 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
+  // Until it is touched, the handle slides a little each way and settles, to say "drag me".
+  const [nudge, setNudge] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const idle = value === 0 && !touched;
+  useEffect(() => {
+    if (!idle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let id = 0;
+    let wait: ReturnType<typeof setTimeout>;
+    const swing = () => {
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 1600));
+        setNudge(Math.sin(t * Math.PI * 4) * (1 - t) * 0.9);
+        if (t < 1) id = requestAnimationFrame(step);
+        else wait = setTimeout(swing, 3500); // try again if still untouched
+      };
+      id = requestAnimationFrame(step);
+    };
+    wait = setTimeout(swing, 600);
+    return () => { clearTimeout(wait); cancelAnimationFrame(id); setNudge(0); };
+  }, [idle]);
+
   const position = drag ?? (value || 3);
   const near = Math.round(position);
+  const handle = position + (idle ? nudge : 0); // the hint moves the handle only, not the rating
   const rated = value > 0 || drag !== null;
 
   function commit(rating: number) {
@@ -90,10 +113,10 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         min={1}
         max={5}
         step="any"
-        value={position}
+        value={handle}
         aria-label="Your rating, 1 to 5"
         aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
-        onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; }}
+        onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; setTouched(true); }}
         onChange={(e) => {
           const next = Number(e.target.value);
           if (!held.current) return choose(Math.round(next));
@@ -104,7 +127,7 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         onPointerCancel={() => { held.current = false; setDrag(null); }}
         onKeyDown={keys}
         className={`star-slider mt-2 ${rated ? "" : "unrated"}`}
-        style={{ "--step": position - 1 } as CSSProperties}
+        style={{ "--step": handle - 1 } as CSSProperties}
       />
       {/* Shortcuts for a pointer; the slider itself covers keyboard and screen readers. */}
       <div aria-hidden className="flex justify-between px-1">
