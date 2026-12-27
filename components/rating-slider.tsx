@@ -6,8 +6,11 @@ import { STAR, VERDICTS } from "./rating";
 const LINES = ["We’ll warn the others.", "Something was off.", "Fine, but no story to tell.", "Worth going back.", "Tell everyone."];
 const TONES = [[255, 154, 139], [255, 184, 128], [255, 219, 112], [200, 231, 140], [134, 224, 160]];
 
-// Richer shades of the same run, for the liquid in the tube.
+// Richer shades of the same run, for the marks on the dial.
 const LIQUIDS = [[232, 72, 55], [242, 126, 45], [240, 165, 0], [132, 190, 48], [34, 170, 96]];
+
+// One mark every tenth of a star, from 1 to 5.
+const MARKS = Array.from({ length: 41 }, (_, i) => (10 + i) / 10);
 
 // Colours blend between neighbouring ratings while the handle moves.
 function tone(position: number, shades = TONES) {
@@ -87,40 +90,46 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         )}
       </div>
 
-      {/* A glass tube of liquid behind the handle; it sloshes harder while the handle moves. */}
-      <div
-        className={`relative mt-2 ${drag === null ? "" : "sloshing"}`}
-        style={{ "--step": position - 1, "--liquid": tone(position, LIQUIDS) } as CSSProperties}
-      >
-        <div aria-hidden className="tube">
-          {rated && (
-            <div className="juice">
-              <span className="wave wave-back" />
-              <span className="wave" />
-              {[18, 46, 72].map((left, i) => <span key={left} className="bubble" style={{ left: `${left}%`, animationDelay: `${i * 0.7}s` }} />)}
-            </div>
-          )}
+      {/* A dial of fine marks. They swell and take colour around the star, like a tuning wheel. */}
+      <div className={`dial relative mt-3 ${drag === null ? "" : "dragging"}`} style={{ "--step": position - 1 } as CSSProperties}>
+        <div aria-hidden className="flex h-20 items-end justify-between px-6 pb-1">
+          {MARKS.map((at) => {
+            const closeness = Math.exp(-(((at - position) / 0.28) ** 2)); // 1 under the star, fading out
+            const lit = rated && at <= position + 0.001;
+            return (
+              <span
+                key={at}
+                className={`mark w-[3px] rounded-full ${lit ? "" : "bg-ink/15"}`}
+                style={{ height: `${(Number.isInteger(at) ? 1.25 : 0.75) + closeness * (rated ? 1.75 : 0.5)}rem`, backgroundColor: lit ? tone(at, LIQUIDS) : undefined }}
+              />
+            );
+          })}
         </div>
+        <span aria-hidden className="dial-star">
+          <svg viewBox="0 0 20 20" className={`size-9 drop-shadow-md ${rated ? "fill-[#f0a500]" : "fill-ink/30"}`} style={{ rotate: `${(position - 3) * 72}deg` }}>
+            <path d={STAR} />
+          </svg>
+        </span>
         <input
-          id="rating"
-          type="range"
-          min={1}
-          max={5}
-          step="any"
-          value={position}
-          aria-label="Your rating, 1 to 5"
-          aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
-          onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; }}
-          onChange={(e) => {
-            const next = Number(e.target.value);
-            if (!held.current) return choose(Math.round(next));
-            if (Math.round(next) !== near) navigator.vibrate?.(8);
-            setDrag(next);
-          }}
-          onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
-          onPointerCancel={() => { held.current = false; setDrag(null); }}
-          onKeyDown={keys}
-          className={`star-slider relative ${rated ? "" : "unrated"}`}
+        id="rating"
+        type="range"
+        min={1}
+        max={5}
+        step="any"
+        value={position}
+        aria-label="Your rating, 1 to 5"
+        aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
+        onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; }}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          if (!held.current) return choose(Math.round(next));
+          if (Math.round(next) !== near) navigator.vibrate?.(8);
+          setDrag(next);
+        }}
+        onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
+        onPointerCancel={() => { held.current = false; setDrag(null); }}
+        onKeyDown={keys}
+        className="dial-input"
         />
       </div>
       {/* Shortcuts for a pointer; the slider itself covers keyboard and screen readers. */}
