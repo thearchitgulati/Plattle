@@ -1,47 +1,25 @@
-import type { MenuItem, RestaurantCard } from "@/lib/types";
-import { dishPhoto } from "./dish-photo";
-import { FoodWall, type Dish } from "./food-wall";
+import type { MenuItem } from "@/lib/types";
+import { CHARACTERS } from "./dish-characters";
+import { TalkingTable } from "./talking-table";
 
-// The clock in India, so the greeting matches the visitor's day.
-function moment() {
-  const ist = new Date(Date.now() + 5.5 * 3600_000);
-  const hour = ist.getUTCHours();
-  return `${ist.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })} ${hour < 4 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}`;
-}
-
-export function Hero({ city, places, menu }: { city: string | null; places: RestaurantCard[]; menu: MenuItem[] }) {
+export function Hero({ city, menu }: { city: string | null; menu: MenuItem[] }) {
   const local = menu.filter((m) => !city || m.city === city);
-  const reviews = places.reduce((sum, r) => sum + r.totalReviews, 0);
-  // One tile per picture, so the same photo never appears twice side by side.
-  const seen = new Set<string | null>();
-  const dishes: Dish[] = local.flatMap((m) => {
-    const photo = dishPhoto(m.dish, m.photoUrl);
-    if (seen.has(photo)) return [];
-    seen.add(photo);
-    return [{ id: m.placeId, dish: m.dish, photo }];
-  });
+  // Four seats: dishes people here liked come first, and any left over go to quiet company.
+  const cast = CHARACTERS.map(({ id, is }) => ({ id, dish: local.find((m) => is.test(m.dish)) ?? null }));
+  const seats = [...cast.filter((c) => c.dish), ...cast.filter((c) => !c.dish)].slice(0, 4);
 
   return (
-    // Without a city the header shows a pointer, so leave it room.
-    <section className={`grid items-center gap-10 pb-6 lg:grid-cols-[1.1fr_1fr] lg:pb-12 ${city ? "pt-6 lg:pt-10" : "pt-16"}`}>
-      <div className="min-w-0">
-        <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-tomato">
-          <span aria-hidden className="size-2.5 rounded-full bg-current" />{moment()}{city ? ` in ${city}` : ""}
-        </p>
-        <h1 className="mt-4 max-w-2xl font-display text-5xl font-black leading-[1.02] tracking-tight sm:text-7xl">
-          Know what to order, <span className="underline-gold text-tomato">before you sit down.</span>
-        </h1>
-        <p className="mt-5 max-w-md text-lg text-muted">Dishes picked by people who ate them. No adverts, no sign-up to look.</p>
-        <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-rule pt-5">
-          {[[places.length, "places"], [reviews, "honest reviews"], [local.length, "dishes recommended"]].map(([n, label]) => (
-            <div key={label} className="flex flex-col-reverse justify-end">
-              <dt className="text-xs text-muted sm:text-sm">{label}</dt>
-              <dd className="font-display text-3xl font-black">{n}</dd>
-            </div>
-          ))}
-        </dl>
+    // Runs the full width of the window and ends in the same torn edge as the tickets.
+    // Its colours are fixed, so it looks the same in dark mode.
+    <section className="torn -mt-4 mx-[calc(50%-50vw)] bg-[#ffd23f] text-[#1d2a6d]">
+      <div className={`mx-auto grid max-w-5xl gap-x-14 gap-y-8 px-4 pb-12 lg:grid-cols-2 lg:items-center lg:pb-14 lg:pt-16 ${city ? "pt-8" : "pt-16"}`}>
+        <div className="min-w-0">
+          <h1 className="font-display text-[clamp(2.5rem,13vw,4.5rem)] font-black leading-none tracking-tight">Let the food <span className="whitespace-nowrap">do the talking.</span></h1>
+          <p className="mt-5 max-w-sm text-lg leading-snug">Short reviews from people who ate there, so you know what to order.</p>
+          <a href="#places" className="mt-6 inline-flex min-h-12 items-center bg-[#1d2a6d] px-6 font-bold text-white transition-transform hover:-translate-y-0.5">Find a place{city ? ` in ${city}` : ""}</a>
+        </div>
+        {seats[0].dish && <TalkingTable key={city} seats={seats} />}
       </div>
-      {dishes.length > 0 && <FoodWall dishes={dishes} />}
     </section>
   );
 }

@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
 
   return (
     <>
-      <Hero city={city} places={restaurants} menu={menu} />
+      <Hero city={city} menu={menu} />
 
       <div className="mt-10 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -40,7 +40,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
         <div className="w-44 shrink-0">
           <QuerySelect
             label="Sort"
-            hideLabel
             value={picked ?? ""}
             hint="Sort your list"
             options={[
@@ -51,8 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
         </div>
       </div>
 
-      {/* Until a sort is chosen, leave room for the hint bouncing below its menu. */}
-      <ol className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${picked ? "mt-5" : "mt-12"}`}>
+      <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {restaurants.map((r, i) => {
           const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (

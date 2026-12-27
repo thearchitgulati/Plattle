@@ -65,6 +65,9 @@ export default async function RestaurantScreen({
                 </div>
               </div>
 
+              {/* Next to the verdict. Phones use the bar at the foot of the screen instead. */}
+              <Link href={`/review/${r.id}`} className="button mt-4 hidden sm:block">Write a review</Link>
+
               {(r.dishes.length > 0 || r.praised.length > 0 || r.criticised.length > 0) && (
                 <dl className="perforation mt-4 space-y-3 pt-4">
                   {[
@@ -120,14 +123,12 @@ export default async function RestaurantScreen({
         </div>
 
         <div className="min-w-0">
-          <Link href={`/review/${r.id}`} className="button mb-6 hidden lg:block">Write a review</Link>
-
           <div id="reviews" className="mt-8 flex scroll-mt-4 flex-wrap items-end justify-between gap-2 lg:mt-0">
             <h2 className="font-display text-2xl font-bold tracking-tight">{stars ? `“${VERDICTS[stars - 1]}” only` : "What people said"}</h2>
             {r.totalReviews > 0 && (
               <div className="flex items-end gap-3">
                 {stars && <Link href={href(sort, null)} scroll={false} className="back">Show all</Link>}
-                <div className="w-36">
+                <div className="w-40">
                   <QuerySelect
                     label="Sort"
                     value={sort}
@@ -173,7 +174,7 @@ export default async function RestaurantScreen({
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 border-t border-rule bg-table/85 px-4 backdrop-blur-xl pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-rule bg-table/85 px-4 backdrop-blur-xl pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:hidden">
         <Link href={`/review/${r.id}`} className="button">Write a review</Link>
       </div>
     </>
