@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { myReview, remember } from "@/lib/my-review";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
 import { Chevron } from "./chevron";
@@ -17,6 +17,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   const requestId = useRef<string | null>(null);
   const [rating, setRating] = useState(old?.rating ?? 0);
   const [peek, setPeek] = useState(0);
+  const [sliding, setSliding] = useState(false);
   const [comment, setComment] = useState(old?.comment ?? "");
   const [name, setName] = useState(old?.name ?? "");
   const [dish, setDish] = useState(old?.dish ?? "");
@@ -42,6 +43,17 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     if (rating !== 0 && mood(n) !== mood(rating)) setTags([]);
     setRating(n);
     setError(null);
+  }
+
+  // Which star sits under this point of the row.
+  function starAt(event: PointerEvent<HTMLDivElement>) {
+    const row = event.currentTarget.getBoundingClientRect();
+    return Math.min(5, Math.max(1, Math.ceil(((event.clientX - row.left) / row.width) * 5)));
+  }
+
+  function stopSliding() {
+    setSliding(false);
+    setPeek(0);
   }
 
   function missing() {
@@ -91,6 +103,8 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     );
   }
 
+  const shown = sliding ? peek : rating; // the word follows the finger while sliding
+
   return (
     <>
       <Link
@@ -112,7 +126,24 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
             <legend className="sr-only">How was it?</legend>
             <p aria-hidden className="label mb-1">How was it?</p>
             {/* Stars fill up to the one under the pointer, or else the one chosen. */}
-            <div className="-ml-1.5 flex" onPointerLeave={() => setPeek(0)}>
+            {/* Tap a star, or press and slide across them. Up-and-down swipes still scroll the page. */}
+            <div
+              className="-ml-1.5 flex w-fit touch-pan-y select-none"
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setSliding(true);
+                setPeek(starAt(e));
+              }}
+              onPointerMove={(e) => { if (sliding) setPeek(starAt(e)); }}
+              onPointerUp={(e) => {
+                if (!sliding) return;
+                rate(starAt(e));
+                stopSliding();
+              }}
+              onPointerCancel={stopSliding}
+              onPointerLeave={() => { if (!sliding) setPeek(0); }}
+            >
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(n)} className="star cursor-pointer rounded-full p-1.5 has-focus-visible:outline-2">
                   <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} aria-label={`${n} out of 5, ${VERDICTS[n - 1]}`} className="sr-only" />
@@ -123,9 +154,9 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
               ))}
             </div>
             <p aria-live="polite" className="mt-1 min-h-8">
-              {rating > 0
-                ? <span key={rating} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[rating - 1]}</span>
-                : <span className="text-sm text-muted">Tap a star to rate it.</span>}
+              {shown > 0
+                ? <span key={shown} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[shown - 1]}</span>
+                : <span className="text-sm text-muted">Tap or slide to rate it.</span>}
             </p>
           </fieldset>
 
