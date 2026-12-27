@@ -26,6 +26,8 @@ export async function POST(request: Request) {
   if (!Array.isArray(tags) || !tags.every((t) => (TAGS as readonly string[]).includes(t))) {
     return reject("Unknown tag");
   }
+  // The database cannot store the NUL character; without this it answers 500.
+  if ([text, name, dish].some((value) => value.includes("\u0000"))) return reject("Text contains a character we cannot save");
   if (requestId !== null && (typeof requestId !== "string" || !UUID.test(requestId))) {
     return reject("requestId must be a UUID");
   }
@@ -41,24 +43,39 @@ export async function POST(request: Request) {
   }
 
   const sender = senderHash(request);
-  const [limits] = await sql`
-    SELECT
-      COUNT(*) FILTER (WHERE sender_hash = ${sender} AND restaurant_id = ${restaurantId}
-                         AND created_at > NOW() - INTERVAL '24 hours')::int AS "here",
-      COUNT(*) FILTER (WHERE sender_hash = ${sender} AND created_at > NOW() - INTERVAL '1 hour')::int AS "lately",
-      COUNT(*) FILTER (WHERE restaurant_id = ${restaurantId} AND LOWER(comment) = LOWER(${text}))::int AS "copies"
-    FROM reviews`;
-  if (limits.here > 0) return reject("You already reviewed this place today. Come back tomorrow.", 429);
-  if (limits.lately >= 5) return reject("That is a lot of reviews in an hour. Try again later.", 429);
-  if (limits.copies > 0) return reject("Someone has already posted those exact words here", 409);
+  // The locks make posts from one sender, or to one place, wait their turn, so
+  // several sent at the same instant cannot all pass the limits.
+  const [, , inserted] = await sql.transaction([
+    sql`SELECT pg_advisory_xact_lock(1, hashtext(${sender}))`,
+    sql`SELECT pg_advisory_xact_lock(2, ${restaurantId}::int)`,
+    sql`
+      INSERT INTO reviews (restaurant_id, rating, comment, reviewer_name, dish, tags, request_id, sender_hash)
+      SELECT ${restaurantId}::int, ${rating}::int, ${text}::text, ${name.trim() || null}::text,
+             ${dish.trim() || null}::text, ${[...new Set(tags)]}::text[], ${requestId}::uuid, ${sender}::text
+      WHERE NOT EXISTS (SELECT 1 FROM reviews WHERE sender_hash = ${sender} AND restaurant_id = ${restaurantId}::int
+                          AND created_at > NOW() - INTERVAL '24 hours')
+        AND (SELECT COUNT(*) FROM reviews WHERE sender_hash = ${sender} AND created_at > NOW() - INTERVAL '1 hour') < 5
+        AND NOT EXISTS (SELECT 1 FROM reviews WHERE restaurant_id = ${restaurantId}::int AND LOWER(comment) = LOWER(${text}::text))
+      ON CONFLICT (request_id) DO NOTHING
+      RETURNING id`,
+  ]);
+  let review = inserted[0];
 
-  let [review] = await sql`
-    INSERT INTO reviews (restaurant_id, rating, comment, reviewer_name, dish, tags, request_id, sender_hash)
-    VALUES (${restaurantId}, ${rating}, ${text}, ${name.trim() || null},
-            ${dish.trim() || null}, ${[...new Set(tags)]}, ${requestId}, ${sender})
-    ON CONFLICT (request_id) DO NOTHING
-    RETURNING id`;
-  review ??= (await sql`SELECT id FROM reviews WHERE request_id = ${requestId}`)[0];
+  // Nothing was written: find out why, to say so.
+  if (!review && requestId !== null) {
+    [review] = await sql`SELECT id FROM reviews WHERE request_id = ${requestId}`;
+  }
+  if (!review) {
+    const [limits] = await sql`
+      SELECT
+        COUNT(*) FILTER (WHERE sender_hash = ${sender} AND restaurant_id = ${restaurantId}
+                           AND created_at > NOW() - INTERVAL '24 hours')::int AS "here",
+        COUNT(*) FILTER (WHERE sender_hash = ${sender} AND created_at > NOW() - INTERVAL '1 hour')::int AS "lately"
+      FROM reviews`;
+    if (limits.here > 0) return reject("You already reviewed this place today. Come back tomorrow.", 429);
+    if (limits.lately >= 5) return reject("That is a lot of reviews in an hour. Try again later.", 429);
+    return reject("Someone has already posted those exact words here", 409);
+  }
 
   return Response.json({ success: true, reviewId: review.id }, { status: 201 });
 }

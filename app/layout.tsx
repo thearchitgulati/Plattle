@@ -13,8 +13,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4">
           <header className="flex items-baseline justify-between py-5">
-            <Link href="/" className="font-display text-2xl font-bold italic">Zomato Lite</Link>
-            <span className="label">real meals, real talk</span>
+            <Link href="/" className="whitespace-nowrap font-display text-2xl font-bold italic">Zomato Lite</Link>
+            <span className="label text-right max-[359px]:hidden">real meals, real talk</span>
           </header>
           <main className="flex-1">{children}</main>
           <footer className="py-8 text-center text-xs text-muted">

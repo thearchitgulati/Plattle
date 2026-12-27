@@ -42,7 +42,7 @@ body {
     box-shadow: 4px 4px 0 var(--color-marker);
   }
   .button:disabled { opacity: 0.4; cursor: not-allowed; }
-  .back { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 4px; }
+  .back { display: inline-block; padding: 0.4rem 0; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 4px; }
   .field {
     display: block; width: 100%; background: transparent; border-bottom: 2px solid var(--color-ink);
     padding: 0.5rem 0; font-family: var(--font-display); font-size: 1.15rem;

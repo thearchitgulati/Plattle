@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function ReportScreen({ params }: { params: Promise<{ reviewId: string }> }) {
   const id = Number((await params).reviewId);
   if (!isId(id)) notFound();
-  const [review] = await db()`SELECT restaurant_id, comment FROM reviews WHERE id = ${id}`;
+  const [review] = await db()`SELECT restaurant_id, comment FROM visible_reviews WHERE id = ${id}`;
   if (!review) notFound();
 
   return (
