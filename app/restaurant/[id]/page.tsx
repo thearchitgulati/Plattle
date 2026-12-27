@@ -4,7 +4,6 @@ import { Photo } from "@/components/photo";
 import { Stamp, VERDICTS } from "@/components/rating";
 import { Chevron } from "@/components/chevron";
 import { ShareButton } from "@/components/share-button";
-import { tint } from "@/components/tints";
 import { QuerySelect } from "@/components/query-select";
 import { getRestaurant } from "@/lib/queries";
 import { SORTS, type Sort } from "@/lib/types";
@@ -47,7 +46,7 @@ export default async function RestaurantScreen({
         {/* The bill: the verdict first, then what to order, then how the score adds up. */}
         <div className="min-w-0">
           <figure className="relative">
-            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.75rem]" />
+            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.25rem]" />
             {r.photoCredit && (
               <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-white backdrop-blur-md">
                 Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
@@ -56,7 +55,7 @@ export default async function RestaurantScreen({
           </figure>
 
           <div className="lift">
-            <section className={`ticket !rounded-t-none ${tint(r.id)}`}>
+            <section className="ticket !rounded-t-none">
               <h1 className="break-words font-display text-3xl font-bold">{r.name}</h1>
               <p className="mt-1 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
 
@@ -92,9 +91,9 @@ export default async function RestaurantScreen({
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-paper/40 ${stars === b.stars ? "bg-paper/70 font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-table ${stars === b.stars ? "bg-table font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper/70"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-table"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
                           <span aria-hidden>›</span>
                         </Link>
@@ -160,7 +159,7 @@ export default async function RestaurantScreen({
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-rule bg-table/85 px-4 backdrop-blur-xl pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <Link href={`/review/${r.id}`} className="button">Write a review</Link>
       </div>
     </>

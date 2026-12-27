@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Made to sit comfortably on iPhone and Mac: the system font, rounded grouped cards, capsule buttons,
-   all as "liquid glass" over a colourful backdrop. Dark mode follows the browser's own setting. */
+/* Made to sit comfortably on iPhone and Mac: the system font, rounded grouped cards, capsule buttons.
+   Plain backgrounds. Dark mode follows the browser's own setting. */
 @theme {
   --color-table: #f2f2f7;
   --color-paper: #ffffff;
@@ -11,12 +11,6 @@
   --color-field: #c7c7cc;
   --color-marker: #ffd23f;
   --color-tomato: #c4321c;
-  --color-butter: #ffe08a;
-  --color-mint: #a9e5c4;
-  --color-rose: #ffc2cf;
-  --color-sky: #b8ddff;
-  --color-peach: #ffc7a3;
-  --color-lilac: #d9c8ff;
   --color-fresh: #fff3c4;
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -25,32 +19,16 @@
 
 :root {
   color-scheme: light dark;
-  --glass: rgb(255 255 255 / 0.5);
-  --glass-edge: rgb(255 255 255 / 0.75);
-  --glass-shine: rgb(255 255 255 / 0.95);
-  --glass-shadow: 0 10px 34px rgb(30 24 80 / 0.16), 0 2px 6px rgb(30 24 80 / 0.08);
-  --blob: 0.85;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-table: #0a0a12;
-    --color-paper: #1b1b2b;
-    --color-ink: #eef0ff;
-    --color-muted: #b9bdd8;
-    --color-rule: #3a3a52;
-    --color-butter: #6e5708;
-    --color-mint: #0e6343;
-    --color-rose: #842a47;
-    --color-sky: #134d85;
-    --color-peach: #843f15;
-    --color-lilac: #4b3396;
-    --color-fresh: #5a4c0c;
-    --glass: rgb(40 40 62 / 0.45);
-    --glass-edge: rgb(255 255 255 / 0.16);
-    --glass-shine: rgb(255 255 255 / 0.3);
-    --glass-shadow: 0 12px 40px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
-    --blob: 0.5;
+    --color-table: #000000;
+    --color-paper: #1c1c1e;
+    --color-ink: #f2f2f7;
+    --color-muted: #aeaeb8;
+    --color-rule: #38383a;
+    --color-fresh: #4a3f0e;
   }
 }
 
@@ -63,83 +41,43 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Colour behind the glass, so there is something for it to blur. It drifts slowly. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20vmax;
-  z-index: -1;
-  opacity: var(--blob);
-  background:
-    radial-gradient(32vmax 32vmax at 24% 26%, #ff5e3a, transparent 70%),
-    radial-gradient(30vmax 30vmax at 76% 22%, #ffc400, transparent 70%),
-    radial-gradient(34vmax 34vmax at 70% 66%, #7b5cff, transparent 70%),
-    radial-gradient(32vmax 32vmax at 22% 74%, #00c9a7, transparent 70%),
-    radial-gradient(26vmax 26vmax at 50% 46%, #ff4f9a, transparent 70%);
-  animation: drift 26s ease-in-out infinite alternate;
-}
-@keyframes drift { to { transform: translate(6vmax, -5vmax) rotate(14deg) scale(1.08); } }
-
 @layer base {
   a, button, label, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-ink) 65%, transparent); outline-offset: 2px; }
 }
 
 @layer components {
-  /* One material: frosted, saturated, a bright rim, and a glint that follows the pointer. */
-  .glass, .ticket, .back, .stamp {
-    background-color: var(--glass);
-    background-image:
-      radial-gradient(14rem 14rem at var(--x, 20%) var(--y, -20%), rgb(255 255 255 / 0.22), transparent 65%),
-      linear-gradient(145deg, rgb(255 255 255 / 0.24), transparent 45%, rgb(255 255 255 / 0.08));
-    -webkit-backdrop-filter: blur(22px) saturate(190%);
-    backdrop-filter: blur(22px) saturate(190%);
-    border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 1px var(--glass-shine), inset 0 -1px 2px rgb(255 255 255 / 0.18), var(--glass-shadow);
-  }
-  .lift { border-radius: 1.75rem; transition: transform .45s cubic-bezier(.3, 1.6, .4, 1); }
-  a.lift:hover { transform: translateY(-4px) scale(1.012); }
-  a.lift:active { transform: scale(0.965); }
-  .ticket { position: relative; padding: 1.125rem; border-radius: 1.75rem; }
+  /* A plain grouped card. */
+  .lift { border-radius: 1.25rem; transition: transform .15s ease; }
+  a.lift:active { transform: scale(0.98); }
+  .ticket { position: relative; background: var(--color-paper); padding: 1rem; border-radius: 1.25rem; }
   .perforation { border-top: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent); }
   .label { font-size: 0.8125rem; font-weight: 600; color: var(--color-muted); }
   .stamp {
     display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-    border-radius: 999px; font-family: var(--font-ticket); font-weight: 700; line-height: 1;
+    background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 999px;
+    font-family: var(--font-ticket); font-weight: 700; line-height: 1;
   }
   .button {
-    display: block; width: 100%; min-height: 3.25rem; padding: 0.85rem 1.25rem; border-radius: 999px; text-align: center;
-    color: #fff; font-size: 1.0625rem; font-weight: 600; cursor: pointer;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 55%), color-mix(in srgb, var(--color-tomato) 88%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(190%);
-    backdrop-filter: blur(18px) saturate(190%);
-    border: 1px solid rgb(255 255 255 / 0.35);
-    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 10px 26px rgb(196 50 28 / 0.38);
-    transition: transform .45s cubic-bezier(.3, 1.6, .4, 1);
+    display: block; width: 100%; min-height: 3.125rem; padding: 0.8rem 1.25rem; border-radius: 999px; text-align: center;
+    background: var(--color-tomato); color: #fff; font-size: 1.0625rem; font-weight: 600;
+    cursor: pointer; transition: transform .12s ease, opacity .12s ease;
   }
-  .button:active:not(:disabled) { transform: scale(0.95); }
-  .button:disabled { opacity: 0.45; cursor: default; }
+  .button:active:not(:disabled) { transform: scale(0.97); opacity: 0.85; }
+  .button:disabled { opacity: 0.4; cursor: default; }
   .back {
-    display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.3rem; padding: 0 1.1rem; border-radius: 999px;
-    font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: transform .45s cubic-bezier(.3, 1.6, .4, 1);
+    display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.3rem; padding: 0 1rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent); font-size: 0.9375rem; font-weight: 600; cursor: pointer;
+    transition: transform .12s ease;
   }
-  .back:active { transform: scale(0.92); }
+  .back:active { transform: scale(0.96); }
   .field {
-    display: block; width: 100%; margin-top: 0.375rem; padding: 0.8rem 1rem; font-size: 1rem; border-radius: 1.125rem;
-    background: color-mix(in srgb, var(--color-paper) 55%, transparent);
-    border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.1);
+    display: block; width: 100%; margin-top: 0.375rem; padding: 0.8rem 1rem; font-size: 1rem;
+    border: 0; border-radius: 0.875rem; background: var(--color-table);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body::before { animation: none; }
-  .lift, .button, .back { transition: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .ticket, .back, .stamp { background-color: var(--color-paper); backdrop-filter: none; }
-  body::before { display: none; }
-}
+@media (prefers-reduced-motion: reduce) { .lift, .button, .back { transition: none; } }
 
 /* The yellow highlight is bright in both themes, so anything on it stays dark.
    Unlayered on purpose: it has to beat the text-ink utility. */

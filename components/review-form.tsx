@@ -114,7 +114,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <p aria-hidden className="label mb-2">{question} (optional)</p>
             <div className="flex flex-wrap gap-2">
               {TAGS.map((tag) => (
-                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full border border-ink/15 bg-paper/40 px-4 has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
+                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full bg-table px-4 has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
                   <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
                   {tags.includes(tag) && <span aria-hidden className="mr-1">✓</span>}
                   {tag}
