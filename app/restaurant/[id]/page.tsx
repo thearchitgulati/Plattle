@@ -39,7 +39,7 @@ export default async function RestaurantScreen({
 
       {posted > 0 && (
         <p role="status" className="mb-3 rounded-2xl bg-marker p-3 font-bold">
-          Thanks! Your review is live. <a href={`#review-${posted}`} className="underline">See your review ↓</a>
+          Thanks! Your review is live. <a href={`#review-${posted}`} className="pill bg-paper">See your review ↓</a>
         </p>
       )}
 
@@ -50,7 +50,7 @@ export default async function RestaurantScreen({
             <Photo src={r.photoUrl} className="h-44 w-full" />
             {r.photoCredit && (
               <figcaption className="absolute bottom-0 right-0 bg-black/70 px-2 py-0.5 text-[11px] text-white">
-                Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
+                Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="pill !px-1">{r.photoCredit}</a>, cropped
               </figcaption>
             )}
           </figure>
@@ -92,7 +92,7 @@ export default async function RestaurantScreen({
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`row flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
                           <span className="h-3 flex-1 bg-paper"><span className="block h-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
@@ -135,7 +135,7 @@ export default async function RestaurantScreen({
               const mine = review.id === posted;
               const latest = review.id === r.latestReview?.id;
               return (
-                <li key={review.id} id={`review-${review.id}`} className="lift scroll-mt-20">
+                <li key={review.id} id={`review-${review.id}`} className="lift rise scroll-mt-20">
                   <article className={`ticket ${mine ? "!bg-fresh" : ""}`}>
                     <div className="label flex justify-between gap-3">
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
@@ -150,7 +150,7 @@ export default async function RestaurantScreen({
                     )}
                     <p className="perforation mt-3 flex justify-between gap-3 pt-2 text-sm text-muted">
                       <span className="min-w-0 break-words">{review.reviewerName} · {when.format(new Date(review.createdAt))}</span>
-                      <Link href={`/report/${review.id}`} className="-my-2 py-2 font-semibold">Report</Link>
+                      <Link href={`/report/${review.id}`} className="pill -my-1 py-1">Report</Link>
                     </p>
                   </article>
                 </li>

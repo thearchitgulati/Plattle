@@ -97,7 +97,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <p aria-hidden className="label mb-1">How was it?</p>
             <div className="divide-y divide-rule/60">
               {[5, 4, 3, 2, 1].map((n) => (
-                <label key={n} className="flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:rounded-xl has-checked:bg-marker has-focus-visible:outline-2">
+                <label key={n} className="choice flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:rounded-xl has-checked:bg-marker has-focus-visible:outline-2">
                   <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} className="peer sr-only" />
                   <span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-ink">
                     {rating === n && <span className="size-3 rounded-full bg-ink" />}
@@ -114,7 +114,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <p aria-hidden className="label mb-2">{question} (optional)</p>
             <div className="flex flex-wrap gap-2">
               {TAGS.map((tag) => (
-                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full bg-table px-4 has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
+                <label key={tag} className="choice flex min-h-11 cursor-pointer items-center rounded-full bg-table px-4 has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
                   <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
                   {tags.includes(tag) && <span aria-hidden className="mr-1">✓</span>}
                   {tag}

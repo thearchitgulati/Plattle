@@ -50,15 +50,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
         {restaurants.map((r, i) => {
           const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (
-            <li key={r.id} className={`min-w-0 ${top ? "sm:col-span-2" : ""}`}>
+            <li key={r.id} className={`rise min-w-0 ${top ? "sm:col-span-2" : ""}`}>
               <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col hover:drop-shadow-lg">
                 <div className="relative">
-                  <Photo src={r.photoUrl} className={`w-full ${top ? "h-44 sm:h-56" : "h-44"}`} />
+                  <span className="zoom block overflow-hidden">
+                    <Photo src={r.photoUrl} className={`w-full ${top ? "h-44 sm:h-56" : "h-44"}`} />
+                  </span>
                   {top && <p className="absolute left-0 top-3 bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
                   <span className="absolute -bottom-7 right-4 z-20 rounded-full bg-paper"><Stamp value={r.averageRating} /></span>
                 </div>
                 <div className={`ticket flex-1 ${tint(r.id)}`}>
-                  <h2 className="break-words pr-16 font-display text-xl font-bold group-hover:underline">{r.name}</h2>
+                  <h2 className="break-words pr-16 font-display text-xl font-bold">{r.name}</h2>
                   <p className="mt-0.5 pr-16 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
                   {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-paper px-1 font-bold">{r.topDish}</span></p>}
                   {r.latestComment ? (
@@ -67,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
                       <p className="mt-2 text-sm">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
                     </>
                   ) : (
-                    <p className="perforation mt-3 pt-3 font-semibold underline underline-offset-4">Add the first review →</p>
+                    <p className="perforation mt-3 pt-3"><span className="cta">Add the first review <span aria-hidden className="arrow inline-block">→</span></span></p>
                   )}
                 </div>
               </Link>

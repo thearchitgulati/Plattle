@@ -24,14 +24,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="sticky top-0 z-40 border-b border-rule bg-table/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="whitespace-nowrap font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
+            <Link href="/" className="logo inline-block whitespace-nowrap font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
             <span className="hidden text-sm sm:block">Real meals, real talk</span>
           </div>
         </header>
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
           <main className="flex-1 pt-4">{children}</main>
           <footer className="py-8 text-center text-xs text-muted">
-            A student project, not connected with Zomato. Demo: some restaurants and their reviews are fictional. <Link href="/privacy" className="underline">Privacy</Link>
+            A student project, not connected with Zomato. Demo: some restaurants and their reviews are fictional. <Link href="/privacy" className="pill">Privacy</Link>
           </footer>
         </div>
       </body>
