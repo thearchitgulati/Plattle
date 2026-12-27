@@ -1,4 +1,4 @@
-# Zomato Lite
+# Plattle
 
 One restaurant, two screens, two APIs, two database tables.
 

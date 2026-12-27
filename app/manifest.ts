@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Lets "Add to Home Screen" (iPhone) and "Add to Dock" (Mac) open it like an app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Zomato Lite",
-    short_name: "Zomato Lite",
+    name: "Plattle",
+    short_name: "Plattle",
     start_url: "/",
     display: "standalone",
     background_color: "#f2f2f7",

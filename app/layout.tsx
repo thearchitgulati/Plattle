@@ -13,9 +13,9 @@ const sans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans" 
 const serif = Source_Serif_4({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-source-serif" });
 
 export const metadata: Metadata = {
-  title: "Zomato Lite: know what to order before you go",
+  title: "Plattle: know what to order before you go",
   description: "Short, honest restaurant reviews from people who ate there",
-  appleWebApp: { capable: true, title: "Zomato Lite", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Plattle", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: [
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <header className="relative z-40 border-b border-rule pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
-            <Link href="/" className="logo inline-block whitespace-nowrap leading-[2.75rem] font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
+            <Link href="/" className="logo inline-block whitespace-nowrap leading-[2.75rem] font-display text-xl font-bold tracking-tight">Plat<span className="text-tomato dark:text-marker">tle</span></Link>
             <div className="flex items-center gap-4">
               <span className="hidden text-sm md:block">Real meals, real talk</span>
               {cities.length > 0 && <Suspense><CityPicker cities={cities} city={city ?? ""} /></Suspense>}
