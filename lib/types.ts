@@ -54,8 +54,7 @@ export type Sort = keyof typeof SORTS;
 export const ORDERS = { best: "Top rated", busy: "Most reviewed", fresh: "Newly reviewed" } as const;
 export type Order = keyof typeof ORDERS;
 
-export type HeroPick = {
-  id: number; name: string; area: string; city: string; photoUrl: string | null;
-  averageRating: number; totalReviews: number; likedCount: number;
-  dish: string; comment: string; reviewerName: string;
+export type MenuItem = {
+  placeId: number; place: string; area: string; city: string; photoUrl: string | null;
+  dish: string; total: number; liked: number; comment: string; reviewer: string; quiet: boolean;
 };

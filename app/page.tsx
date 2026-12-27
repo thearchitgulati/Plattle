@@ -4,7 +4,8 @@ import { Photo } from "@/components/photo";
 import { QuerySelect } from "@/components/query-select";
 import { Stamp } from "@/components/rating";
 import { tint } from "@/components/tints";
-import { getHero, listCities, listRestaurants } from "@/lib/queries";
+import { currentCity } from "@/lib/city";
+import { getMenu, listCities, listRestaurants } from "@/lib/queries";
 import { ORDERS, type Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -16,27 +17,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   const query = await searchParams;
   const order: Order = query.by === "busy" || query.by === "fresh" ? query.by : "best";
   const cities = await listCities();
-  const city = cities.find((c) => c === query.city) ?? null;
-  const [restaurants, hero] = await Promise.all([listRestaurants(order, city), getHero(city)]);
+  const { city } = await currentCity(cities, query.city);
+  const [restaurants, menu] = await Promise.all([listRestaurants(order, city), getMenu()]);
 
   return (
     <>
-      <Hero city={city} {...hero} />
+      <Hero city={city} places={restaurants} menu={menu} />
 
       <h2 id="places" className="mt-10 scroll-mt-20 font-display text-2xl font-bold tracking-tight">All places</h2>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
-        <QuerySelect
-          label="City"
-          value={city ?? ""}
-          options={[
-            { value: "", label: "All cities", href: link(order, null) },
-            ...cities.map((c) => ({ value: c, label: c, href: link(order, c) })),
-          ]}
-        />
+      <div className="mt-4 w-44">
         <QuerySelect
           label="Sort"
           value={order}
-          options={(Object.keys(ORDERS) as Order[]).map((key) => ({ value: key, label: ORDERS[key], href: link(key, city) }))}
+          options={(Object.keys(ORDERS) as Order[]).map((key) => ({ value: key, label: ORDERS[key], href: link(key, query.city ?? null) }))}
         />
       </div>
       <p role="status" className="mt-4 text-sm text-muted">

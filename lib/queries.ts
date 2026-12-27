@@ -1,6 +1,6 @@
 // Every number, ranking and ordering in the app is worked out here.
 import { db, isId } from "./db";
-import type { HeroPick, Order, RestaurantCard, RestaurantPage, Review, Sort } from "./types";
+import type { MenuItem, Order, RestaurantCard, RestaurantPage, Review, Sort } from "./types";
 
 export async function listCities() {
   const rows = await db()`SELECT DISTINCT city FROM restaurants WHERE is_listed ORDER BY city`;
@@ -118,35 +118,21 @@ export async function getRestaurant(
   };
 }
 
-// Real totals for the home hero, plus a shuffled handful of well-liked places for the thali.
-export async function getHero(city: string | null = null) {
-  const sql = db();
-  const [[totals], picks] = await Promise.all([
-    sql`
-      SELECT COUNT(DISTINCT r.id)::int AS places, COUNT(DISTINCT r.city)::int AS cities, COUNT(v.id)::int AS reviews
-      FROM restaurants r LEFT JOIN visible_reviews v ON v.restaurant_id = r.id
-      WHERE r.is_listed AND (${city}::text IS NULL OR r.city = ${city}::text)`,
-    sql`
-      SELECT r.id, r.name, r.area, r.city, r.photo_url AS "photoUrl",
-             s.average AS "averageRating", s.total AS "totalReviews", s.liked AS "likedCount",
-             d.dish, q.comment, COALESCE(q.reviewer_name, 'Guest') AS "reviewerName"
-      FROM restaurants r
-      CROSS JOIN LATERAL (
-        SELECT ROUND(AVG(rating), 1)::float AS average, COUNT(*)::int AS total,
-               COUNT(*) FILTER (WHERE rating >= 4)::int AS liked
-        FROM visible_reviews WHERE restaurant_id = r.id
-      ) s
-      JOIN LATERAL (
-        SELECT MIN(dish) AS dish FROM visible_reviews
-        WHERE restaurant_id = r.id AND rating >= 4 AND dish IS NOT NULL
-        GROUP BY LOWER(dish) ORDER BY COUNT(*) DESC, MAX(created_at) DESC LIMIT 1
-      ) d ON TRUE
-      JOIN LATERAL (
-        SELECT comment, reviewer_name FROM visible_reviews
-        WHERE restaurant_id = r.id AND rating >= 4 ORDER BY created_at DESC LIMIT 1
-      ) q ON TRUE
-      WHERE r.is_listed AND s.average >= 4 AND (${city}::text IS NULL OR r.city = ${city}::text)
-      ORDER BY RANDOM() LIMIT 8`,
-  ]);
-  return { ...(totals as { places: number; cities: number; reviews: number }), picks: picks as HeroPick[] };
+// Every dish a diner recommends, at the place they had it, best first.
+export async function getMenu() {
+  return (await db()`
+    SELECT r.id AS "placeId", r.name AS place, r.area, r.city, r.photo_url AS "photoUrl",
+           (ARRAY_AGG(v.dish ORDER BY v.created_at DESC))[1] AS dish,
+           COUNT(*)::int AS total,
+           COUNT(*) FILTER (WHERE v.rating >= 4)::int AS liked,
+           (ARRAY_AGG(v.comment ORDER BY v.rating DESC, v.created_at DESC))[1] AS comment,
+           COALESCE((ARRAY_AGG(v.reviewer_name ORDER BY v.rating DESC, v.created_at DESC))[1], 'Guest') AS reviewer,
+           -- Few people have reviewed this place yet.
+           (SELECT COUNT(*) FROM visible_reviews a WHERE a.restaurant_id = r.id) <= 2 AS quiet
+    FROM visible_reviews v JOIN restaurants r ON r.id = v.restaurant_id AND r.is_listed
+    WHERE v.dish IS NOT NULL
+    GROUP BY r.id, LOWER(v.dish)
+    HAVING COUNT(*) FILTER (WHERE v.rating >= 4) > 0
+    ORDER BY COUNT(*) FILTER (WHERE v.rating >= 4)::float / COUNT(*) DESC, liked DESC, AVG(v.rating) DESC, r.id`) as MenuItem[];
 }
+

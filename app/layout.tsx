@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { CityPicker } from "@/components/city-picker";
+import { currentCity } from "@/lib/city";
+import { listCities } from "@/lib/queries";
 import "./globals.css";
 
 // Used on the ticket cards only; everything else uses the system font.
@@ -18,14 +22,20 @@ export const viewport: Viewport = { themeColor: [
   { media: "(prefers-color-scheme: dark)", color: "#000000" },
 ], viewportFit: "cover" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The header must still draw if the database is unreachable.
+  const cities = await listCities().catch(() => []);
+  const { city } = await currentCity(cities);
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <header className="sticky top-0 z-40 border-b border-rule bg-table/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
             <Link href="/" className="logo inline-block whitespace-nowrap font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
-            <span className="hidden text-sm sm:block">Real meals, real talk</span>
+            <div className="flex items-center gap-4">
+              <span className="hidden text-sm md:block">Real meals, real talk</span>
+              {cities.length > 0 && <Suspense><CityPicker cities={cities} city={city ?? ""} /></Suspense>}
+            </div>
           </div>
         </header>
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
