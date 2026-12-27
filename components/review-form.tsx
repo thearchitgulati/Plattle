@@ -98,7 +98,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     return (
       <>
         <p className="mb-3">Editing ends when the page is refreshed, so this review can no longer be changed.</p>
-        <Link href={`/restaurant/${restaurantId}`} className="back"><Chevron />Back to reviews</Link>
+        <Link href={`/restaurant/${restaurantId}`} className="navlink"><Chevron />Back to reviews</Link>
       </>
     );
   }
@@ -109,7 +109,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     <>
       <Link
         href={`/restaurant/${restaurantId}`}
-        className="back"
+        className="navlink"
         onClick={(e) => {
           if (unsent && !window.confirm("Leave without posting? Your review will be lost.")) e.preventDefault();
         }}

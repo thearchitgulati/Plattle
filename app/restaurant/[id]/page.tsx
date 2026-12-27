@@ -34,7 +34,7 @@ export default async function RestaurantScreen({
   return (
     <>
       <div className="mb-3 flex justify-between gap-3">
-        <Link href="/" className="back"><Chevron />All places</Link>
+        <Link href="/" className="navlink"><Chevron />All places</Link>
         <ShareButton title={r.name} />
       </div>
 
