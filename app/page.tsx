@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Photo } from "@/components/photo";
 import { QuerySelect } from "@/components/query-select";
 import { Stamp } from "@/components/rating";
+import { tint } from "@/components/tints";
 import { listCities, listRestaurants } from "@/lib/queries";
 import { ORDERS, type Order } from "@/lib/types";
 
@@ -50,23 +51,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (
             <li key={r.id} className={`min-w-0 ${top ? "sm:col-span-2" : ""}`}>
-              <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col">
+              <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col hover:drop-shadow-lg">
                 <div className="relative">
-                  <Photo src={r.photoUrl} className={`w-full rounded-t-[1.25rem] ${top ? "h-44 sm:h-56" : "h-44"}`} />
-                  {top && <p className="absolute left-3 top-3 rounded-full bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
-                  <span className="absolute -bottom-7 right-4 z-20"><Stamp value={r.averageRating} /></span>
+                  <Photo src={r.photoUrl} className={`w-full ${top ? "h-44 sm:h-56" : "h-44"}`} />
+                  {top && <p className="absolute left-0 top-3 bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
+                  <span className="absolute -bottom-7 right-4 z-20 rounded-full bg-paper"><Stamp value={r.averageRating} /></span>
                 </div>
-                <div className="ticket flex-1 !rounded-t-none">
+                <div className={`ticket flex-1 ${tint(r.id)}`}>
                   <h2 className="break-words pr-16 font-display text-xl font-bold group-hover:underline">{r.name}</h2>
                   <p className="mt-0.5 pr-16 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
-                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="rounded-md bg-marker px-1.5 font-bold">{r.topDish}</span></p>}
+                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-paper px-1 font-bold">{r.topDish}</span></p>}
                   {r.latestComment ? (
                     <>
-                      <p className="perforation mt-3 !border-ink/30 line-clamp-2 break-words pt-3">“{r.latestComment}”</p>
+                      <p className="perforation mt-3 !border-ink/30 line-clamp-2 break-words pt-3 font-display italic">“{r.latestComment}”</p>
                       <p className="mt-2 text-sm">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
                     </>
                   ) : (
-                    <p className="mt-3"><span className="inline-block rounded-full bg-table px-4 py-2 text-sm font-semibold">Add the first review</span></p>
+                    <p className="perforation mt-3 pt-3 font-semibold underline underline-offset-4">Add the first review →</p>
                   )}
                 </div>
               </Link>

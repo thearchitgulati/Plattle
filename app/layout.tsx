@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+
+// Used on the ticket cards only; everything else uses the system font.
+const sans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans" });
+const serif = Source_Serif_4({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-source-serif" });
 
 export const metadata: Metadata = {
   title: "Zomato Lite: know what to order before you go",
@@ -15,7 +20,7 @@ export const viewport: Viewport = { themeColor: [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <header className="sticky top-0 z-40 border-b border-rule bg-table/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">

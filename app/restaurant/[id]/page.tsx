@@ -4,6 +4,7 @@ import { Photo } from "@/components/photo";
 import { Stamp, VERDICTS } from "@/components/rating";
 import { Chevron } from "@/components/chevron";
 import { ShareButton } from "@/components/share-button";
+import { tint } from "@/components/tints";
 import { QuerySelect } from "@/components/query-select";
 import { getRestaurant } from "@/lib/queries";
 import { SORTS, type Sort } from "@/lib/types";
@@ -46,16 +47,16 @@ export default async function RestaurantScreen({
         {/* The bill: the verdict first, then what to order, then how the score adds up. */}
         <div className="min-w-0">
           <figure className="relative">
-            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.25rem]" />
+            <Photo src={r.photoUrl} className="h-44 w-full" />
             {r.photoCredit && (
-              <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-white backdrop-blur-md">
+              <figcaption className="absolute bottom-0 right-0 bg-black/70 px-2 py-0.5 text-[11px] text-white">
                 Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
               </figcaption>
             )}
           </figure>
 
           <div className="lift">
-            <section className="ticket !rounded-t-none">
+            <section className={`ticket ${tint(r.id)}`}>
               <h1 className="break-words font-display text-3xl font-bold">{r.name}</h1>
               <p className="mt-1 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
 
@@ -91,9 +92,9 @@ export default async function RestaurantScreen({
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-table ${stars === b.stars ? "bg-table font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-table"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-3 flex-1 bg-paper"><span className="block h-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
                           <span aria-hidden>›</span>
                         </Link>
@@ -140,10 +141,10 @@ export default async function RestaurantScreen({
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
                       <span className="font-bold text-ink">{review.rating}/5</span>
                     </div>
-                    <blockquote className="mt-2 whitespace-pre-line break-words text-[1.0625rem] leading-relaxed">{review.comment}</blockquote>
+                    <blockquote className="mt-2 whitespace-pre-line break-words font-display text-lg leading-relaxed">{review.comment}</blockquote>
                     {(review.dish || review.tags.length > 0) && (
                       <p className="mt-3 flex flex-wrap gap-2 text-sm">
-                        {review.dish && <span className="break-all rounded-full bg-marker px-2.5 py-0.5 font-semibold">Had: {review.dish}</span>}
+                        {review.dish && <span className="break-all bg-marker px-2 py-0.5 font-bold">Had: {review.dish}</span>}
                         {review.tags.map((tag) => <span key={tag} className="rounded-full border border-ink/20 px-2.5 py-0.5">{tag}</span>)}
                       </p>
                     )}
