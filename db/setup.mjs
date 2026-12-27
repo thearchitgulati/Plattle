@@ -20,6 +20,7 @@ await run("./upgrade.sql");
 await run("./upgrade-rules.sql");
 await run("./upgrade-places.sql");
 await run("./upgrade-cities.sql");
+await run("./upgrade-photos.sql");
 
 console.table(await sql`SELECT * FROM restaurants ORDER BY id`);
 console.table(await sql`SELECT * FROM reviews ORDER BY id`);

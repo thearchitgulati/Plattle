@@ -9,7 +9,3 @@ export function Stamp({ value, large = false }: { value: number | null; large?: 
 }
 
 export const VERDICTS = ["Never again", "Not great", "It was okay", "Liked it", "Loved it"];
-
-export function SampleTag() {
-  return <span className="whitespace-nowrap border border-dashed border-muted px-1.5 text-[0.8rem] font-semibold text-muted">Sample</span>;
-}

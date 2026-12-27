@@ -15,12 +15,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
+        <header className="bg-ink text-paper">
+          <div className="mx-auto flex max-w-5xl items-baseline justify-between px-4 py-4">
+            <Link href="/" className="whitespace-nowrap font-display text-2xl font-bold italic">Zomato <span className="text-marker">Lite</span></Link>
+            <span className="hidden font-ticket text-xs uppercase tracking-widest sm:block">real meals, real talk</span>
+          </div>
+        </header>
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
-          <header className="flex items-baseline justify-between py-5">
-            <Link href="/" className="whitespace-nowrap font-display text-2xl font-bold italic">Zomato Lite</Link>
-            <span className="label hidden text-right sm:block">real meals, real talk</span>
-          </header>
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 pt-3">{children}</main>
           <footer className="py-8 text-center text-xs text-muted">
             A student project, not connected with Zomato. <Link href="/privacy" className="underline">Privacy</Link>
           </footer>

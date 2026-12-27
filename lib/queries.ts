@@ -11,9 +11,9 @@ export async function listRestaurants(order: Order = "best", city: string | null
   const rows = await db()`
     WITH overall AS (
       SELECT COALESCE(AVG(v.rating), 3) AS mean
-      FROM visible_reviews v JOIN restaurants p ON p.id = v.restaurant_id AND p.is_listed AND NOT p.is_sample
+      FROM visible_reviews v JOIN restaurants p ON p.id = v.restaurant_id AND p.is_listed
     )
-    SELECT r.id, r.name, r.cuisine, r.area, r.city, r.is_sample AS "isSample",
+    SELECT r.id, r.name, r.cuisine, r.area, r.city,
            r.photo_url AS "photoUrl", r.photo_credit AS "photoCredit", r.photo_page AS "photoPage",
            s."averageRating", s."totalReviews", s."likedCount", s."totalReviews" < 5 AS "earlyDays",
            d.dish AS "topDish",
@@ -54,7 +54,7 @@ export async function getRestaurant(
   const sql = db();
 
   const [restaurant] = await sql`
-    SELECT r.id, r.name, r.cuisine, r.area, r.city, r.is_sample AS "isSample",
+    SELECT r.id, r.name, r.cuisine, r.area, r.city,
            r.photo_url AS "photoUrl", r.photo_credit AS "photoCredit", r.photo_page AS "photoPage"
     FROM restaurants r WHERE r.id = ${id} AND r.is_listed`;
   if (!restaurant) return null;
@@ -106,7 +106,7 @@ export async function getRestaurant(
   const pick = (good: boolean) => tagged.filter((t) => t.good === good).map(({ tag, count }) => ({ tag, count }));
 
   return {
-    ...(restaurant as Pick<RestaurantPage, "id" | "name" | "cuisine" | "area" | "city" | "isSample" | "photoUrl" | "photoCredit" | "photoPage">),
+    ...(restaurant as Pick<RestaurantPage, "id" | "name" | "cuisine" | "area" | "city" | "photoUrl" | "photoCredit" | "photoPage">),
     ...(stats as Pick<RestaurantPage, "averageRating" | "totalReviews" | "earlyDays" | "likedCount" | "recentRating">),
     breakdown: breakdown as RestaurantPage["breakdown"],
     dishes: dishes as RestaurantPage["dishes"],

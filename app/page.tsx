@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo";
 import { QuerySelect } from "@/components/query-select";
-import { SampleTag, Stamp } from "@/components/rating";
+import { Stamp } from "@/components/rating";
+import { tint } from "@/components/tints";
 import { listCities, listRestaurants } from "@/lib/queries";
 import { ORDERS, type Order } from "@/lib/types";
 
@@ -19,10 +20,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
 
   return (
     <>
-      <h1 className="mt-2 text-balance font-display text-[1.75rem] font-bold leading-tight sm:text-4xl">
-        Know <span className="whitespace-nowrap bg-marker px-1 italic">what to order</span> before you go.
-      </h1>
-      <p className="mt-2 text-muted">Short, honest reviews from people who ate there.</p>
+      {/* Full-width band: it reaches past the page column on both sides. */}
+      <div className="-mt-3 mx-[calc(50%-50vw)] bg-tomato px-[calc(50vw-50%)] py-7 text-paper sm:py-12">
+        <h1 className="max-w-2xl text-balance font-display text-3xl font-bold leading-tight sm:text-5xl">
+          Know <span className="whitespace-nowrap bg-marker px-1 italic text-ink">what to order</span> before you go.
+        </h1>
+        <p className="mt-2 text-lg">Short, honest reviews from people who ate there.</p>
+      </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
         <QuerySelect
@@ -45,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
 
       <ol className="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {restaurants.map((r, i) => {
-          const top = order === "best" && i === 0 && r.totalReviews > 0 && !r.isSample;
+          const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (
             <li key={r.id} className={`min-w-0 ${top ? "sm:col-span-2" : ""}`}>
               <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col hover:drop-shadow-lg">
@@ -54,14 +58,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
                   {top && <p className="absolute left-0 top-3 bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
                   <span className="absolute -bottom-7 right-4 z-20 rounded-full bg-paper"><Stamp value={r.averageRating} /></span>
                 </div>
-                <div className="ticket flex-1">
+                <div className={`ticket flex-1 ${tint(r.id)}`}>
                   <h2 className="break-words pr-16 font-display text-xl font-bold group-hover:underline">{r.name}</h2>
-                  <p className="mt-0.5 pr-16 text-sm text-muted">{r.area}, {r.city} · {r.cuisine} {r.isSample && <SampleTag />}</p>
-                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-marker px-1 font-bold">{r.topDish}</span></p>}
+                  <p className="mt-0.5 pr-16 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
+                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-paper px-1 font-bold">{r.topDish}</span></p>}
                   {r.latestComment ? (
                     <>
-                      <p className="perforation mt-3 line-clamp-2 break-words pt-3 font-display italic">“{r.latestComment}”</p>
-                      <p className="mt-2 text-sm text-muted">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
+                      <p className="perforation mt-3 !border-ink/30 line-clamp-2 break-words pt-3 font-display italic">“{r.latestComment}”</p>
+                      <p className="mt-2 text-sm">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
                     </>
                   ) : (
                     <p className="perforation mt-3 pt-3 font-semibold underline underline-offset-4">Add the first review →</p>
@@ -73,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
         })}
       </ol>
       <p className="mt-6 text-center text-sm text-muted">
-        “Sample” places are made up to show how the app works. Photos show dishes, not the restaurants; credits are on each place&rsquo;s page.
+        Photo credits are on each place&rsquo;s page.
       </p>
     </>
   );

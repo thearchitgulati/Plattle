@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
-import { SampleTag, Stamp, VERDICTS } from "@/components/rating";
+import { Stamp, VERDICTS } from "@/components/rating";
 import { ShareButton } from "@/components/share-button";
+import { tint } from "@/components/tints";
 import { QuerySelect } from "@/components/query-select";
 import { getRestaurant } from "@/lib/queries";
 import { SORTS, type Sort } from "@/lib/types";
@@ -54,9 +55,9 @@ export default async function RestaurantScreen({
           </figure>
 
           <div className="lift">
-            <section className="ticket">
+            <section className={`ticket ${tint(r.id)}`}>
               <h1 className="break-words font-display text-3xl font-bold">{r.name}</h1>
-              <p className="mt-1 text-sm text-muted">{r.area}, {r.city} · {r.cuisine} {r.isSample && <SampleTag />}</p>
+              <p className="mt-1 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
 
               <div className="perforation mt-4 flex items-center gap-4 pt-4">
                 <Stamp value={r.averageRating} large />
@@ -64,7 +65,7 @@ export default async function RestaurantScreen({
                   <p className="font-display text-2xl font-bold leading-tight">
                     {r.totalReviews === 0 ? "No verdict yet" : `${r.likedCount} of ${r.totalReviews} liked it`}
                   </p>
-                  {r.earlyDays && r.totalReviews > 0 && <p className="mt-1 text-sm text-muted">Only a few reviews so far.</p>}
+                  {r.earlyDays && r.totalReviews > 0 && <p className="mt-1 text-sm">Only a few reviews so far.</p>}
                   {r.recentRating !== null && <p className="mt-1 text-sm font-bold">Last 30 days: {r.recentRating.toFixed(1)}</p>}
                 </div>
               </div>
@@ -86,13 +87,13 @@ export default async function RestaurantScreen({
 
               {r.totalReviews > 0 && (
                 <>
-                  <p className="perforation mt-4 pt-3 text-sm text-muted">Tap a row to see only those reviews.</p>
+                  <p className="perforation mt-4 pt-3 text-sm">Tap a row to see only those reviews.</p>
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-fresh ${stars === b.stars ? "bg-fresh font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-3 flex-1 bg-rule/30"><span className="block h-full bg-marker" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-3 flex-1 bg-paper"><span className="block h-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
                           <span aria-hidden>›</span>
                         </Link>

@@ -17,7 +17,6 @@ export type Restaurant = {
   cuisine: string;
   area: string;
   city: string;
-  isSample: boolean;
   photoUrl: string | null;
   photoCredit: string | null;
   photoPage: string | null;
