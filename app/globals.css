@@ -184,6 +184,15 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 .ribbon:hover ul { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .fall { display: none; } }
 
+/* Picking a rating: the stars pop in turn and the word drops in. */
+.star svg { transition: scale .2s cubic-bezier(.3, 1.6, .5, 1), fill .15s ease; }
+@media (hover: hover) { .star:hover svg { scale: 1.18; } }
+.star:active svg { scale: 0.85; }
+@keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
+.star-pop { animation: pop .35s ease-out; }
+@keyframes drop { from { opacity: 0; scale: 1.4; rotate: -6deg; } }
+.verdict { animation: drop .25s ease-out; }
+
 /* Your review feeds out like a slip from the printer, then gets stamped. */
 @keyframes print-in { from { clip-path: inset(0 -20px 100% -20px); translate: 0 -28px; } to { clip-path: inset(0 -20px -20px -20px); } }
 li.just-posted { animation: print-in 1.1s steps(16, end) .25s backwards; }

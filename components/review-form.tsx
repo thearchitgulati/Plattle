@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { myReview, remember } from "@/lib/my-review";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
 import { Chevron } from "./chevron";
-import { VERDICTS } from "./rating";
+import { STAR, VERDICTS } from "./rating";
 
 export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   restaurantId: number; restaurantName: string; editId?: number | null;
@@ -16,6 +16,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   const router = useRouter();
   const requestId = useRef<string | null>(null);
   const [rating, setRating] = useState(old?.rating ?? 0);
+  const [peek, setPeek] = useState(0);
   const [comment, setComment] = useState(old?.comment ?? "");
   const [name, setName] = useState(old?.name ?? "");
   const [dish, setDish] = useState(old?.dish ?? "");
@@ -44,7 +45,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   }
 
   function missing() {
-    if (rating === 0) return { id: "rating-5", message: "Choose how it was." };
+    if (rating === 0) return { id: "rating-1", message: "Choose how it was." };
     if (short > 0) return { id: "comment", message: `Write at least ${COMMENT_MIN} characters.` };
     return null;
   }
@@ -110,18 +111,22 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
           <fieldset className="perforation mt-4 pt-4">
             <legend className="sr-only">How was it?</legend>
             <p aria-hidden className="label mb-1">How was it?</p>
-            <div className="divide-y divide-rule/60">
-              {[5, 4, 3, 2, 1].map((n) => (
-                <label key={n} className="choice flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:rounded-xl has-checked:bg-marker has-focus-visible:outline-2">
-                  <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} className="peer sr-only" />
-                  <span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-ink">
-                    {rating === n && <span className="size-3 rounded-full bg-ink" />}
-                  </span>
-                  <span className="flex-1 font-display text-lg">{VERDICTS[n - 1]}</span>
-                  <span className="font-ticket text-sm">{n}/5</span>
+            {/* Stars fill up to the one under the pointer, or else the one chosen. */}
+            <div className="-ml-1.5 flex" onPointerLeave={() => setPeek(0)}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label key={n} onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(n)} className="star cursor-pointer rounded-full p-1.5 has-focus-visible:outline-2">
+                  <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} aria-label={`${n} out of 5, ${VERDICTS[n - 1]}`} className="sr-only" />
+                  <svg key={rating >= n ? "on" : "off"} aria-hidden viewBox="0 0 20 20" className={`size-10 ${n <= (peek || rating) ? "fill-[#f0a500]" : "fill-ink/15"} ${n <= rating ? "star-pop" : ""}`} style={{ animationDelay: `${n * 45}ms` }}>
+                    <path d={STAR} />
+                  </svg>
                 </label>
               ))}
             </div>
+            <p aria-live="polite" className="mt-1 min-h-8">
+              {rating > 0
+                ? <span key={rating} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[rating - 1]}</span>
+                : <span className="text-sm text-muted">Tap a star to rate it.</span>}
+            </p>
           </fieldset>
 
           <fieldset className="perforation mt-4 pt-4">
