@@ -118,7 +118,7 @@ export async function getRestaurant(
   };
 }
 
-// Real totals for the home hero, plus a shuffled handful of well-liked places for the order printer.
+// Real totals for the home hero, plus a shuffled handful of well-liked places for the thali.
 export async function getHero(city: string | null = null) {
   const sql = db();
   const [[totals], picks] = await Promise.all([
