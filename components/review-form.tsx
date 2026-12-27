@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { myReview, remember } from "@/lib/my-review";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
 import { Chevron } from "./chevron";
-import { STAR, VERDICTS } from "./rating";
+import { VERDICTS } from "./rating";
 
 export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   restaurantId: number; restaurantName: string; editId?: number | null;
@@ -16,8 +16,6 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   const router = useRouter();
   const requestId = useRef<string | null>(null);
   const [rating, setRating] = useState(old?.rating ?? 0);
-  const [peek, setPeek] = useState(0);
-  const [sliding, setSliding] = useState(false);
   const [comment, setComment] = useState(old?.comment ?? "");
   const [name, setName] = useState(old?.name ?? "");
   const [dish, setDish] = useState(old?.dish ?? "");
@@ -45,19 +43,8 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     setError(null);
   }
 
-  // Which star sits under this point of the row.
-  function starAt(event: PointerEvent<HTMLDivElement>) {
-    const row = event.currentTarget.getBoundingClientRect();
-    return Math.min(5, Math.max(1, Math.ceil(((event.clientX - row.left) / row.width) * 5)));
-  }
-
-  function stopSliding() {
-    setSliding(false);
-    setPeek(0);
-  }
-
   function missing() {
-    if (rating === 0) return { id: "rating-1", message: "Choose how it was." };
+    if (rating === 0) return { id: "rating", message: "Choose how it was." };
     if (short > 0) return { id: "comment", message: `Write at least ${COMMENT_MIN} characters.` };
     return null;
   }
@@ -103,8 +90,6 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
     );
   }
 
-  const shown = sliding ? peek : rating; // the word follows the finger while sliding
-
   return (
     <>
       <Link
@@ -126,37 +111,29 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
             <legend className="sr-only">How was it?</legend>
             <p aria-hidden className="label mb-1">How was it?</p>
             {/* Stars fill up to the one under the pointer, or else the one chosen. */}
-            {/* Tap a star, or press and slide across them. Up-and-down swipes still scroll the page. */}
-            <div
-              className="-ml-1.5 flex w-fit touch-pan-y select-none"
-              onPointerDown={(e) => {
-                if (e.button !== 0) return;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                setSliding(true);
-                setPeek(starAt(e));
-              }}
-              onPointerMove={(e) => { if (sliding) setPeek(starAt(e)); }}
-              onPointerUp={(e) => {
-                if (!sliding) return;
-                rate(starAt(e));
-                stopSliding();
-              }}
-              onPointerCancel={stopSliding}
-              onPointerLeave={() => { if (!sliding) setPeek(0); }}
-            >
-              {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(n)} className="star cursor-pointer rounded-full p-1.5 has-focus-visible:outline-2">
-                  <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} aria-label={`${n} out of 5, ${VERDICTS[n - 1]}`} className="sr-only" />
-                  <svg key={rating >= n ? "on" : "off"} aria-hidden viewBox="0 0 20 20" className={`size-10 ${n <= (peek || rating) ? "fill-[#f0a500]" : "fill-ink/15"} ${n <= rating ? "star-pop" : ""}`} style={{ animationDelay: `${n * 45}ms` }}>
-                    <path d={STAR} />
-                  </svg>
-                </label>
-              ))}
+            {/* Nothing is chosen until the slider is touched; until then the star is grey. */}
+            <input
+              id="rating"
+              type="range"
+              min={1}
+              max={5}
+              step={1}
+              value={rating || 3}
+              aria-label="Your rating, 1 to 5"
+              aria-valuetext={rating ? `${rating} out of 5, ${VERDICTS[rating - 1]}` : "Not rated yet"}
+              onChange={(e) => rate(Number(e.target.value))}
+              // Letting go where the handle already sits fires no change, so take the value here too.
+              onPointerUp={(e) => rate(Number(e.currentTarget.value))}
+              className={`star-slider ${rating ? "" : "unrated"}`}
+              style={{ "--step": (rating || 1) - 1 } as CSSProperties}
+            />
+            <div aria-hidden className="flex justify-between px-[1.125rem] text-xs font-semibold text-muted">
+              {[1, 2, 3, 4, 5].map((n) => <span key={n} className="w-3 text-center">{n}</span>)}
             </div>
-            <p aria-live="polite" className="mt-1 min-h-8">
-              {shown > 0
-                ? <span key={shown} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[shown - 1]}</span>
-                : <span className="text-sm text-muted">Tap or slide to rate it.</span>}
+            <p aria-live="polite" className="mt-3 min-h-8 text-center">
+              {rating > 0
+                ? <span key={rating} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[rating - 1]}</span>
+                : <span className="text-sm text-muted">Slide the star to rate it.</span>}
             </p>
           </fieldset>
 
