@@ -7,7 +7,7 @@ export default function Privacy() {
       <p>To limit spam we also store a scrambled fingerprint of your network address with each review and report. We do not store the address itself.</p>
       <p>A review reported by three different people is hidden.</p>
       <p>Dish photos load from Unsplash, so your browser contacts Unsplash to show them.</p>
-      <p>To show you the right city, our host guesses it from your network address, and we remember your choice in one cookie on your device. If you tap “Use my location”, your position stays in your browser and is not sent to us.</p>
+      <p>We remember the city you pick in one cookie on your device. If you tap “Use my location”, your position stays in your browser and is not sent to us.</p>
       <p>There are no accounts, and the app sets no tracking cookies. Our hosting and database providers (Vercel and Neon) process requests to run the site.</p>
     </div>
   );

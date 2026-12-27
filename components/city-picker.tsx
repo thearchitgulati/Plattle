@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { CENTRES, CITY_COOKIE } from "@/lib/cities";
+import { NudgeArrow } from "./nudge-arrow";
 
 const remember = (city: string) => {
   document.cookie = `${CITY_COOKIE}=${encodeURIComponent(city)}; path=/; max-age=31536000; samesite=lax`;
@@ -33,15 +34,6 @@ export function CityPicker({ cities, city }: { cities: string[]; city: string })
   const asked = useSearchParams().get("city");
   const [note, setNote] = useState("");
   const value = asked && cities.includes(asked) ? asked : city;
-  // The pointer would cover the page once it scrolls, so it only shows at the top.
-  const [atTop, setAtTop] = useState(true);
-  useEffect(() => {
-    const check = () => setAtTop(window.scrollY < 40);
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, []);
-
   // Only runs when asked for. The position never leaves the browser.
   function locate() {
     setNote("Finding you…");
@@ -69,22 +61,20 @@ export function CityPicker({ cities, city }: { cities: string[]; city: string })
         aria-busy={pending}
         value={value}
         onChange={(e) => (e.target.value === "locate" ? locate() : (setNote(""), pick(e.target.value)))}
-        className="h-10 cursor-pointer appearance-none rounded-full border border-rule bg-paper pl-9 pr-8 text-sm font-bold"
+        className="h-10 cursor-pointer appearance-none rounded-none border border-rule bg-paper pl-9 pr-8 text-sm font-bold"
       >
         <option value="">All cities</option>
         {cities.map((c) => <option key={c} value={c}>{c}</option>)}
         <option value="locate">Use my location</option>
       </select>
       <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">⌄</span>
-      {!value && !note && atTop && (
+      {!value && !note && (
         <span aria-hidden className="nudge pointer-events-none absolute right-6 top-10 flex items-end gap-1 whitespace-nowrap text-tomato">
           <span className="font-display text-base font-black italic">Choose your city</span>
-          <svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="mb-2">
-            <path d="M2 31C16 31 24 22 23 5M15 11l8-8 6 9" />
-          </svg>
+          <NudgeArrow className="mb-2" />
         </span>
       )}
-      {note && <span role="status" className="absolute right-0 top-12 w-52 rounded-xl border border-rule bg-paper p-2 text-xs shadow-lg">{note}</span>}
+      {note && <span role="status" className="absolute right-0 top-12 w-52 border border-rule bg-paper p-2 text-xs shadow-lg">{note}</span>}
     </span>
   );
 }

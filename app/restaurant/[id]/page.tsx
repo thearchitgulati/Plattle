@@ -122,7 +122,7 @@ export default async function RestaurantScreen({
         <div className="min-w-0">
           <Link href={`/review/${r.id}`} className="button mb-6 hidden lg:block">Write a review</Link>
 
-          <div id="reviews" className="mt-8 flex scroll-mt-20 flex-wrap items-end justify-between gap-2 lg:mt-0">
+          <div id="reviews" className="mt-8 flex scroll-mt-4 flex-wrap items-end justify-between gap-2 lg:mt-0">
             <h2 className="font-display text-2xl font-bold tracking-tight">{stars ? `“${VERDICTS[stars - 1]}” only` : "What people said"}</h2>
             {r.totalReviews > 0 && (
               <div className="flex items-end gap-3">
@@ -147,7 +147,7 @@ export default async function RestaurantScreen({
               const mine = review.id === posted;
               const latest = review.id === r.latestReview?.id;
               return (
-                <li key={review.id} id={`review-${review.id}`} className="lift rise relative scroll-mt-20">
+                <li key={review.id} id={`review-${review.id}`} className="lift rise relative scroll-mt-4">
                   <article className={`ticket ${mine ? "!bg-fresh" : ""}`}>
                     <div className="label flex items-center justify-between gap-3">
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>

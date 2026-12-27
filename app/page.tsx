@@ -10,12 +10,18 @@ import { ORDERS, type Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const link = (order: Order, city: string | null) =>
-  `/?by=${order}${city ? `&city=${encodeURIComponent(city)}` : ""}`;
+const link = (order: Order | null, city: string | null) => {
+  const params = new URLSearchParams();
+  if (order) params.set("by", order);
+  if (city) params.set("city", city);
+  return params.size ? `/?${params}` : "/";
+};
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ by?: string; city?: string }> }) {
   const query = await searchParams;
-  const order: Order = query.by === "busy" || query.by === "fresh" ? query.by : "best";
+  // No sort chosen shows as "All", listed best first.
+  const picked: Order | null = query.by === "best" || query.by === "busy" || query.by === "fresh" ? query.by : null;
+  const order: Order = picked ?? "best";
   const cities = await listCities();
   const { city } = await currentCity(cities, query.city);
   const [restaurants, menu] = await Promise.all([listRestaurants(order, city), getMenu()]);
@@ -24,19 +30,29 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
     <>
       <Hero city={city} places={restaurants} menu={menu} />
 
-      <h2 id="places" className="mt-10 scroll-mt-20 font-display text-2xl font-bold tracking-tight">All places</h2>
-      <div className="mt-4 w-44">
-        <QuerySelect
-          label="Sort"
-          value={order}
-          options={(Object.keys(ORDERS) as Order[]).map((key) => ({ value: key, label: ORDERS[key], href: link(key, query.city ?? null) }))}
-        />
+      <div className="mt-10 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="places" className="scroll-mt-4 font-display text-2xl font-bold tracking-tight">All places</h2>
+          <p role="status" className="mt-1 text-sm text-muted">
+            {restaurants.length} {restaurants.length === 1 ? "place" : "places"}{city ? ` in ${city}` : ""}
+          </p>
+        </div>
+        <div className="w-44 shrink-0">
+          <QuerySelect
+            label="Sort"
+            hideLabel
+            value={picked ?? ""}
+            hint="Sort your list"
+            options={[
+              { value: "", label: "All", href: link(null, query.city ?? null) },
+              ...(Object.keys(ORDERS) as Order[]).map((key) => ({ value: key, label: ORDERS[key], href: link(key, query.city ?? null) })),
+            ]}
+          />
+        </div>
       </div>
-      <p role="status" className="mt-4 text-sm text-muted">
-        {restaurants.length} {restaurants.length === 1 ? "place" : "places"}{city ? ` in ${city}` : ""}
-      </p>
 
-      <ol className="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Until a sort is chosen, leave room for the hint bouncing below its menu. */}
+      <ol className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${picked ? "mt-5" : "mt-12"}`}>
         {restaurants.map((r, i) => {
           const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (
@@ -67,9 +83,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           );
         })}
       </ol>
-      <p className="mt-6 text-center text-sm text-muted">
-        Photos show dishes, not the actual restaurants.
-      </p>
     </>
   );
 }

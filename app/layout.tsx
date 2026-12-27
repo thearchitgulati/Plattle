@@ -3,6 +3,7 @@ import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CityPicker } from "@/components/city-picker";
+import { SiteFooter } from "@/components/site-footer";
 import { currentCity } from "@/lib/city";
 import { listCities } from "@/lib/queries";
 import "./globals.css";
@@ -29,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
-        <header className="sticky top-0 z-40 border-b border-rule bg-table/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <header className="relative z-40 border-b border-rule pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
             <Link href="/" className="logo inline-block whitespace-nowrap font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
             <div className="flex items-center gap-4">
@@ -40,10 +41,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4">
           <main className="flex-1 pt-4">{children}</main>
-          <footer className="py-8 text-center text-xs text-muted">
-            A student project, not connected with Zomato. Demo: some restaurants and their reviews are fictional. <Link href="/privacy" className="pill">Privacy</Link>
-          </footer>
         </div>
+        <SiteFooter />
       </body>
     </html>
   );
