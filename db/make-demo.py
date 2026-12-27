@@ -42,7 +42,7 @@ P = [
  ("Banana Leaf Club","South Indian, Tiffin","Koramangala","Bengaluru","1741376509109-e9edd6f24f5f","mayurroxanphotography",[
   (4,"Brought my Delhi friends. They stopped arguing about chole bhature for a full ten minutes. Historic.","Idli platter",["Food"],"Deepa",4),
   (3,"Pleasant and clean, though a touch dear for tiffin. My old canteen charged half, and also had ants, so.","Idli platter",["Price","Cleanliness"],None,11)]),
- ("Kaapi Corner 9","Tiffin, Coffee","HSR Layout","Bengaluru","1743517894265-c86ab035adef","zoshuacolah",[
+ ("Kaapi Corner 9","Tiffin, Coffee","HSR Layout","Bengaluru","1758387941825-a6ecaec9c14d","ayyappaa",[
   (4,"Laptop, ghee dosa, window seat with a plug point. Shipped two bugs. Will return.","Ghee dosa",["Food"],"Nikhil",2),
   (2,"soggy in the middle, everyone looked too busy to notice. might try again on a weekday",None,["Food","Service"],None,8),
   (5,"They remembered my order on visit two. I moved here alone last month, so that meant more than they'd know.","Ghee dosa",["Service"],"Asha",17)]),

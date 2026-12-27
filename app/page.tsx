@@ -21,9 +21,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
   return (
     <>
       {/* Full-width band: it reaches past the page column on both sides. */}
-      <div className="-mt-3 mx-[calc(50%-50vw)] bg-tomato px-[calc(50vw-50%)] py-7 text-paper sm:py-12">
-        <h1 className="max-w-2xl text-balance font-display text-3xl font-bold leading-tight sm:text-5xl">
-          Know <span className="whitespace-nowrap bg-marker px-1 italic text-ink">what to order</span> before you go.
+      <div className="-mt-3 mx-[calc(50%-50vw)] bg-tomato px-[calc(50vw-50%)] pb-7 pt-6 text-paper sm:py-12">
+        <h1 className="max-w-2xl text-balance font-display text-[2.125rem] font-extrabold leading-tight tracking-tight sm:text-5xl">
+          Know <span className="whitespace-nowrap rounded-lg bg-marker px-1.5 text-ink">what to order</span> before you go.
         </h1>
         <p className="mt-2 text-lg">Short, honest reviews from people who ate there.</p>
       </div>
@@ -52,23 +52,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
           const top = order === "best" && i === 0 && r.totalReviews > 0;
           return (
             <li key={r.id} className={`min-w-0 ${top ? "sm:col-span-2" : ""}`}>
-              <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col hover:drop-shadow-lg">
+              <Link href={`/restaurant/${r.id}`} className="lift group flex h-full flex-col">
                 <div className="relative">
-                  <Photo src={r.photoUrl} className={`w-full ${top ? "h-44 sm:h-56" : "h-44"}`} />
-                  {top && <p className="absolute left-0 top-3 bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
+                  <Photo src={r.photoUrl} className={`w-full rounded-t-[1.25rem] ${top ? "h-44 sm:h-56" : "h-44"}`} />
+                  {top && <p className="absolute left-3 top-3 rounded-full bg-marker px-3 py-1 text-sm font-bold">★ Top pick</p>}
                   <span className="absolute -bottom-7 right-4 z-20 rounded-full bg-paper"><Stamp value={r.averageRating} /></span>
                 </div>
-                <div className={`ticket flex-1 ${tint(r.id)}`}>
+                <div className={`ticket flex-1 !rounded-t-none ${tint(r.id)}`}>
                   <h2 className="break-words pr-16 font-display text-xl font-bold group-hover:underline">{r.name}</h2>
                   <p className="mt-0.5 pr-16 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
-                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="bg-paper px-1 font-bold">{r.topDish}</span></p>}
+                  {r.topDish && <p className="mt-2 break-words">Must try: <span className="rounded-md bg-paper px-1.5 font-bold">{r.topDish}</span></p>}
                   {r.latestComment ? (
                     <>
-                      <p className="perforation mt-3 !border-ink/30 line-clamp-2 break-words pt-3 font-display italic">“{r.latestComment}”</p>
+                      <p className="perforation mt-3 !border-ink/30 line-clamp-2 break-words pt-3">“{r.latestComment}”</p>
                       <p className="mt-2 text-sm">{r.likedCount} of {r.totalReviews} liked it{r.earlyDays && " · early days"}</p>
                     </>
                   ) : (
-                    <p className="perforation mt-3 pt-3 font-semibold underline underline-offset-4">Add the first review →</p>
+                    <p className="mt-3"><span className="inline-block rounded-full bg-paper px-4 py-2 text-sm font-semibold">Add the first review</span></p>
                   )}
                 </div>
               </Link>

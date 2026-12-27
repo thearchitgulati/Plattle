@@ -23,13 +23,16 @@ export function QuerySelect({ label, value, options }: {
             const next = options.find((o) => o.value === e.target.value);
             if (next) startTransition(() => router.push(next.href, { scroll: false }));
           }}
-          className="h-11 w-full cursor-pointer appearance-none border-[1.5px] border-ink bg-paper pl-3 pr-9 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="h-11 w-full cursor-pointer appearance-none rounded-xl bg-paper pl-3.5 pr-9 font-semibold shadow-sm"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">▾</span>
+        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+          {/* The up and down chevrons Apple uses on menus. */}
+          <svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m1.5 5 3.500-3.500L8.500 5M1.500 9l3.500 3.500L8.500 9" /></svg>
+        </span>
       </span>
     </label>
   );

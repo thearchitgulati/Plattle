@@ -176,7 +176,7 @@ WHERE r.name = 'Banana Leaf Club' AND r.is_fictional
 
 INSERT INTO restaurants (name, cuisine, area, city, is_fictional, photo_url, photo_credit, photo_page)
 SELECT 'Kaapi Corner 9', 'Tiffin, Coffee', 'HSR Layout', 'Bengaluru', TRUE,
-  'https://images.unsplash.com/photo-1743517894265-c86ab035adef?w=1200&q=75&auto=format&fit=crop', '@zoshuacolah on Unsplash', 'https://unsplash.com/@zoshuacolah'
+  'https://images.unsplash.com/photo-1758387941825-a6ecaec9c14d?w=1200&q=75&auto=format&fit=crop', '@ayyappaa on Unsplash', 'https://unsplash.com/@ayyappaa'
 WHERE NOT EXISTS (SELECT 1 FROM restaurants WHERE name = 'Kaapi Corner 9');
 
 INSERT INTO reviews (restaurant_id, rating, comment, dish, tags, reviewer_name, created_at)

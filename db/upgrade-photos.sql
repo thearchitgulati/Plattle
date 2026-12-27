@@ -7,9 +7,9 @@ UPDATE restaurants SET
 WHERE name = 'Ludhiana Burrito';
 
 UPDATE restaurants SET
-  photo_url = 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1200&q=75&auto=format&fit=crop',
-  photo_credit = '@amir_v_ali on Unsplash',
-  photo_page = 'https://unsplash.com/@amir_v_ali'
+  photo_url = 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=1200&q=75&auto=format&fit=crop',
+  photo_credit = '@potofgold07 on Unsplash',
+  photo_page = 'https://unsplash.com/@potofgold07'
 WHERE name = 'Pal Dhaba';
 
 UPDATE restaurants SET
@@ -43,9 +43,9 @@ UPDATE restaurants SET
 WHERE name = 'Britannia & Co.';
 
 UPDATE restaurants SET
-  photo_url = 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=1200&q=75&auto=format&fit=crop',
-  photo_credit = '@shreyaksingh on Unsplash',
-  photo_page = 'https://unsplash.com/@shreyaksingh'
+  photo_url = 'https://images.unsplash.com/photo-1741376509187-0b683c764294?w=1200&q=75&auto=format&fit=crop',
+  photo_credit = '@mayurroxanphotography on Unsplash',
+  photo_page = 'https://unsplash.com/@mayurroxanphotography'
 WHERE name = 'Cafe Madras';
 
 UPDATE restaurants SET
@@ -53,3 +53,9 @@ UPDATE restaurants SET
   photo_credit = '@zoshuacolah on Unsplash',
   photo_page = 'https://unsplash.com/@zoshuacolah'
 WHERE name = 'Vidyarthi Bhavan';
+
+UPDATE restaurants SET
+  photo_url = 'https://images.unsplash.com/photo-1758387941825-a6ecaec9c14d?w=1200&q=75&auto=format&fit=crop',
+  photo_credit = '@ayyappaa on Unsplash',
+  photo_page = 'https://unsplash.com/@ayyappaa'
+WHERE name = 'Kaapi Corner 9';

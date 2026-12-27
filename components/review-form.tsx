@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
+import { Chevron } from "./chevron";
 import { VERDICTS } from "./rating";
 
 export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: number; restaurantName: string }) {
@@ -83,10 +84,10 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
           if (unsent && !window.confirm("Leave without posting? Your review will be lost.")) e.preventDefault();
         }}
       >
-        ← Back to reviews
+        <Chevron />Back to reviews
       </Link>
 
-      <div className="lift mt-2">
+      <div className="lift mt-3">
         <form onSubmit={submit} noValidate className="ticket">
           <p className="label">You’re reviewing</p>
           <h1 className="break-words font-display text-3xl font-bold">{restaurantName}</h1>
@@ -96,7 +97,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <p aria-hidden className="label mb-1">How was it?</p>
             <div className="divide-y divide-rule/60">
               {[5, 4, 3, 2, 1].map((n) => (
-                <label key={n} className="flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:bg-marker has-focus-visible:outline-2">
+                <label key={n} className="flex min-h-12 cursor-pointer items-center gap-3 px-2 has-checked:rounded-xl has-checked:bg-marker has-focus-visible:outline-2">
                   <input id={`rating-${n}`} type="radio" name="rating" value={n} checked={rating === n} onChange={() => rate(n)} className="peer sr-only" />
                   <span aria-hidden className="flex size-6 items-center justify-center rounded-full border-2 border-ink">
                     {rating === n && <span className="size-3 rounded-full bg-ink" />}
@@ -113,7 +114,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <p aria-hidden className="label mb-2">{question} (optional)</p>
             <div className="flex flex-wrap gap-2">
               {TAGS.map((tag) => (
-                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-field px-4 has-checked:border-ink has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
+                <label key={tag} className="flex min-h-11 cursor-pointer items-center rounded-full bg-table px-4 has-checked:bg-marker has-checked:font-semibold has-focus-visible:outline-2">
                   <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
                   {tags.includes(tag) && <span aria-hidden className="mr-1">✓</span>}
                   {tag}
@@ -138,7 +139,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" placeholder="Guest" className="field" />
           </label>
 
-          {error && <p role="alert" className="mt-4 bg-marker p-3 font-bold">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-2xl bg-marker p-3 font-bold">{error}</p>}
 
           <button type="submit" disabled={status !== "editing"} className="button mt-6">
             {status === "sent" ? "Posted!" : status === "sending" ? "Posting…" : "Post review"}

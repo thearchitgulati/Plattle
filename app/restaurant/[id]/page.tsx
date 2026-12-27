@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
 import { Stamp, VERDICTS } from "@/components/rating";
+import { Chevron } from "@/components/chevron";
 import { ShareButton } from "@/components/share-button";
 import { tint } from "@/components/tints";
 import { QuerySelect } from "@/components/query-select";
@@ -31,13 +32,13 @@ export default async function RestaurantScreen({
 
   return (
     <>
-      <div className="flex justify-between">
-        <Link href="/" className="back">← All places</Link>
+      <div className="mb-3 flex justify-between gap-3">
+        <Link href="/" className="back"><Chevron />All places</Link>
         <ShareButton title={r.name} />
       </div>
 
       {posted > 0 && (
-        <p role="status" className="mb-3 bg-marker p-3 font-bold">
+        <p role="status" className="mb-3 rounded-2xl bg-marker p-3 font-bold">
           Thanks! Your review is live. <a href={`#review-${posted}`} className="underline">See your review ↓</a>
         </p>
       )}
@@ -46,16 +47,16 @@ export default async function RestaurantScreen({
         {/* The bill: the verdict first, then what to order, then how the score adds up. */}
         <div className="min-w-0">
           <figure className="relative">
-            <Photo src={r.photoUrl} className="h-44 w-full" />
+            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.25rem]" />
             {r.photoCredit && (
-              <figcaption className="absolute bottom-0 right-0 bg-ink/80 px-2 py-0.5 text-[11px] text-paper">
+              <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-paper">
                 Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
               </figcaption>
             )}
           </figure>
 
           <div className="lift">
-            <section className={`ticket ${tint(r.id)}`}>
+            <section className={`ticket !rounded-t-none ${tint(r.id)}`}>
               <h1 className="break-words font-display text-3xl font-bold">{r.name}</h1>
               <p className="mt-1 text-sm">{r.area}, {r.city} · {r.cuisine}</p>
 
@@ -91,9 +92,9 @@ export default async function RestaurantScreen({
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-3 flex-1 bg-paper"><span className="block h-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
                           <span aria-hidden>›</span>
                         </Link>
@@ -109,8 +110,8 @@ export default async function RestaurantScreen({
         <div className="min-w-0">
           <Link href={`/review/${r.id}`} className="button mb-6 hidden lg:block">Write a review</Link>
 
-          <div id="reviews" className="mt-8 flex scroll-mt-4 flex-wrap items-end justify-between gap-2 lg:mt-0">
-            <h2 className="font-display text-2xl font-bold italic">{stars ? `“${VERDICTS[stars - 1]}” only` : "What people said"}</h2>
+          <div id="reviews" className="mt-8 flex scroll-mt-20 flex-wrap items-end justify-between gap-2 lg:mt-0">
+            <h2 className="font-display text-2xl font-bold tracking-tight">{stars ? `“${VERDICTS[stars - 1]}” only` : "What people said"}</h2>
             {r.totalReviews > 0 && (
               <div className="flex items-end gap-3">
                 {stars && <Link href={href(sort, null)} scroll={false} className="back">Show all</Link>}
@@ -134,22 +135,22 @@ export default async function RestaurantScreen({
               const mine = review.id === posted;
               const latest = review.id === r.latestReview?.id;
               return (
-                <li key={review.id} id={`review-${review.id}`} className="lift scroll-mt-4">
+                <li key={review.id} id={`review-${review.id}`} className="lift scroll-mt-20">
                   <article className={`ticket ${mine ? "!bg-fresh" : ""}`}>
                     <div className="label flex justify-between gap-3">
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
                       <span className="font-bold text-ink">{review.rating}/5</span>
                     </div>
-                    <blockquote className="mt-2 whitespace-pre-line break-words font-display text-lg leading-relaxed">{review.comment}</blockquote>
+                    <blockquote className="mt-2 whitespace-pre-line break-words text-[1.0625rem] leading-relaxed">{review.comment}</blockquote>
                     {(review.dish || review.tags.length > 0) && (
                       <p className="mt-3 flex flex-wrap gap-2 text-sm">
-                        {review.dish && <span className="break-all bg-marker px-2 py-0.5 font-bold">Had: {review.dish}</span>}
+                        {review.dish && <span className="break-all rounded-full bg-marker px-2.5 py-0.5 font-semibold">Had: {review.dish}</span>}
                         {review.tags.map((tag) => <span key={tag} className="rounded-full border border-rule px-2.5 py-0.5">{tag}</span>)}
                       </p>
                     )}
                     <p className="perforation mt-3 flex justify-between gap-3 pt-2 text-sm text-muted">
                       <span className="min-w-0 break-words">{review.reviewerName} · {when.format(new Date(review.createdAt))}</span>
-                      <Link href={`/report/${review.id}`} className="underline">Report</Link>
+                      <Link href={`/report/${review.id}`} className="-my-2 py-2 font-semibold">Report</Link>
                     </p>
                   </article>
                 </li>
@@ -159,7 +160,7 @@ export default async function RestaurantScreen({
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 border-t border-rule bg-table pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-rule bg-table/80 px-4 pt-3 backdrop-blur-xl pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <Link href={`/review/${r.id}`} className="button">Write a review</Link>
       </div>
     </>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Chevron } from "@/components/chevron";
 import { ReportForm } from "@/components/report-form";
 import { db, isId } from "@/lib/db";
 
@@ -13,9 +14,9 @@ export default async function ReportScreen({ params }: { params: Promise<{ revie
 
   return (
     <div className="mx-auto max-w-xl">
-      <Link href={`/restaurant/${review.restaurant_id}`} className="back">‹ Back to reviews</Link>
-      <h1 className="mt-4 font-display text-3xl font-bold">Report a review</h1>
-      <blockquote className="mt-3 break-words border-l-2 border-rule pl-3 font-display italic">{review.comment}</blockquote>
+      <Link href={`/restaurant/${review.restaurant_id}`} className="back"><Chevron />Back to reviews</Link>
+      <h1 className="mt-4 font-display text-3xl font-bold tracking-tight">Report a review</h1>
+      <blockquote className="mt-3 break-words rounded-2xl bg-paper p-4">{review.comment}</blockquote>
       <ReportForm reviewId={id} />
     </div>
   );
