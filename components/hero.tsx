@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { MenuItem, RestaurantCard } from "@/lib/types";
+import { dishPhoto } from "./dish-photo";
 import { Photo } from "./photo";
 import { Search } from "./search";
 
@@ -51,7 +52,7 @@ export function Hero({ city, places, menu }: { city: string | null; places: Rest
         <div className="relative mx-auto w-full max-w-sm pb-24 pt-8">
           <div aria-hidden className="plate absolute -inset-x-6 bottom-10 top-0 rounded-full" />
           <Link href={`/restaurant/${today.placeId}`} className="answer relative block overflow-hidden rounded-[2rem] bg-white text-[#1d2a6d] shadow-2xl">
-            <Photo src={today.photoUrl} className="h-64 w-full" />
+            <Photo src={dishPhoto(today.dish, today.photoUrl)} className="h-64 w-full" />
             <span className="block p-5">
               <span className="block text-xs font-extrabold uppercase tracking-[0.2em] text-[#c4321c]">Dish of the day</span>
               <span className="mt-1 block font-display text-4xl font-black leading-none tracking-tight">{today.dish}</span>
