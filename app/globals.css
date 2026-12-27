@@ -106,9 +106,11 @@ body {
 .bg-marker, label.has-checked\:bg-marker:has(:checked) { --color-ink: #1d2a6d; color: #1d2a6d; }
 
 /* Motion. Hover effects only where there is a real pointer, so nothing stays stuck after a tap. */
-.lift, .stamp, .button, .back, .pill, .row, .choice, .logo, select, .zoom img, .arrow, .back svg {
+.lift, .stamp, .button, .back, .pill, .row, .choice, .logo, select, .zoom img, .arrow, .back svg, .chev {
   transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), filter .25s ease, background-color .2s ease, border-color .2s ease, box-shadow .25s ease;
 }
+/* The chosen rating stays lifted on a soft white capsule, its bar still visible. */
+.row[aria-current] { background-color: var(--color-paper); font-weight: 700; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
 /* A quiet text action: no underline, a soft capsule appears instead. */
 .pill { display: inline-block; border-radius: 999px; padding: 0.125rem 0.5rem; font-weight: 600; cursor: pointer; }
 .cta { display: inline-flex; gap: 0.4rem; align-items: center; border-radius: 999px; background: var(--color-paper); padding: 0.55rem 1rem; font-weight: 600; }
@@ -124,8 +126,10 @@ body {
   .back:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--color-ink) 15%, transparent); }
   .back:hover svg { transform: translateX(-3px); }
   select:hover { transform: translateY(-1px); border-color: var(--color-ink); box-shadow: 0 4px 12px rgb(0 0 0 / 0.1); }
-  .row:hover { transform: translateX(4px); }
-  .choice:hover { transform: translateX(3px); filter: brightness(0.96); }
+  .row:hover { background-color: color-mix(in srgb, var(--color-paper) 55%, transparent); }
+  .row[aria-current]:hover { background-color: var(--color-paper); }
+  .row:hover .chev { transform: translateX(3px); }
+  .choice:hover { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--color-ink) 6%, transparent); }
   .pill:hover { background-color: color-mix(in srgb, currentColor 14%, transparent); }
   .logo:hover { transform: rotate(-3deg) scale(1.06); }
 }
@@ -134,7 +138,8 @@ body {
 a.lift:active { transform: scale(0.97); }
 .button:active:not(:disabled) { transform: scale(0.95); }
 .back:active, .pill:active, .logo:active { transform: scale(0.92); }
-select:active, .row:active, .choice:active { transform: scale(0.97); }
+select:active { transform: scale(0.97); }
+.row:active, .choice:active { transform: scale(0.98); }
 a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 
 /* Cards rise in as the page opens. Uses translate, so it never fights the hover transform. */

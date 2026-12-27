@@ -89,17 +89,32 @@ export default async function RestaurantScreen({
               {r.totalReviews > 0 && (
                 <>
                   <p className="perforation mt-4 pt-3 text-sm">Tap a row to see only those reviews.</p>
-                  <ul className="mt-1">
-                    {r.breakdown.map((b) => (
-                      <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`row flex min-h-11 items-center gap-2 px-1 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
+                  <ul className="-mx-2 mt-1 space-y-0.5">
+                    {r.breakdown.map((b) => {
+                      const on = stars === b.stars;
+                      const cells = (
+                        <>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-3 flex-1 bg-paper"><span className="block h-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/12">
+                            <span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} />
+                          </span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
-                          <span aria-hidden>›</span>
-                        </Link>
-                      </li>
-                    ))}
+                          <span aria-hidden className={`chev w-2 ${b.count || on ? "" : "invisible"}`}>›</span>
+                        </>
+                      );
+                      return (
+                        <li key={b.stars}>
+                          {/* A row with no reviews has nothing to show, so it isn't a control. */}
+                          {b.count || on ? (
+                            <Link href={href(sort, on ? null : b.stars)} scroll={false} aria-current={on || undefined} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className="row flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm">
+                              {cells}
+                            </Link>
+                          ) : (
+                            <div className="flex min-h-11 items-center gap-2 px-3 text-sm opacity-50">{cells}</div>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               )}
