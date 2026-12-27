@@ -6,6 +6,18 @@ import { STAR, VERDICTS } from "./rating";
 const LINES = ["We’ll warn the others.", "Something was off.", "Fine, but no story to tell.", "Worth going back.", "Tell everyone."];
 const TONES = [[255, 154, 139], [255, 184, 128], [255, 219, 112], [200, 231, 140], [134, 224, 160]];
 
+// The demo's path: time in milliseconds, and where the handle is by then.
+const DEMO = [[0, 3], [500, 3], [1400, 4.8], [2700, 1.2], [3600, 3], [4000, 3]];
+
+// Eases from one point on that path to the next.
+function along(at: number) {
+  const next = DEMO.findIndex(([time]) => time > at);
+  const [t0, p0] = DEMO[next - 1];
+  const [t1, p1] = DEMO[next];
+  const share = (at - t0) / (t1 - t0);
+  return p0 + (p1 - p0) * (share * share * (3 - 2 * share));
+}
+
 // The stage colour blends between neighbouring ratings while the handle moves.
 function tone(position: number) {
   const low = Math.min(Math.floor(position) - 1, 3);
@@ -20,32 +32,36 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  // Until it is touched, the handle slides a little each way and settles, to say "drag me".
-  const [nudge, setNudge] = useState(0);
+  // Until it is touched, a finger shows the move: it drags the star and the face reacts.
+  const [demo, setDemo] = useState<number | null>(null);
   const [touched, setTouched] = useState(false);
   const idle = value === 0 && !touched;
   useEffect(() => {
     if (!idle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
     let wait: ReturnType<typeof setTimeout>;
-    const swing = () => {
+    const play = () => {
       const start = performance.now();
       const step = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - start) / 1600));
-        setNudge(Math.sin(t * Math.PI * 4) * (1 - t) * 0.9);
-        if (t < 1) id = requestAnimationFrame(step);
-        else wait = setTimeout(swing, 3500); // try again if still untouched
+        const at = Math.max(0, now - start);
+        if (at < DEMO[DEMO.length - 1][0]) {
+          setDemo(along(at));
+          id = requestAnimationFrame(step);
+        } else {
+          setDemo(null);
+          wait = setTimeout(play, 4000); // show it again if still untouched
+        }
       };
       id = requestAnimationFrame(step);
     };
-    wait = setTimeout(swing, 600);
-    return () => { clearTimeout(wait); cancelAnimationFrame(id); setNudge(0); };
+    wait = setTimeout(play, 700);
+    return () => { clearTimeout(wait); cancelAnimationFrame(id); setDemo(null); };
   }, [idle]);
 
-  const position = drag ?? (value || 3);
+  const showing = idle && demo !== null; // a preview only: nothing is chosen
+  const position = drag ?? (value || (showing ? demo : 3));
   const near = Math.round(position);
-  const handle = position + (idle ? nudge : 0); // the hint moves the handle only, not the rating
-  const rated = value > 0 || drag !== null;
+  const rated = value > 0 || drag !== null || showing;
 
   function commit(rating: number) {
     onChange(rating);
@@ -90,11 +106,11 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         style={rated ? { backgroundColor: tone(position) } : undefined}
       >
         <Face position={position} rated={rated} />
-        <p aria-live="polite" className="mt-2 min-h-14">
+        <p aria-live={showing ? "off" : "polite"} className="mt-2 min-h-14">
           <span key={rated ? near : 0} className="verdict block font-display text-3xl font-black tracking-tight">
             {rated ? VERDICTS[near - 1] : "How was it?"}
           </span>
-          <span className="block text-sm font-semibold opacity-70">{rated ? LINES[near - 1] : "Drag the star and watch the face."}</span>
+          <span className="block text-sm font-semibold opacity-70">{showing ? "Drag the star to choose yours." : rated ? LINES[near - 1] : "Drag the star and watch the face."}</span>
         </p>
         {burst > 0 && value === 5 && (
           <span key={burst} aria-hidden className="pointer-events-none absolute left-1/2 top-1/3">
@@ -107,28 +123,32 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         )}
       </div>
 
-      <input
-        id="rating"
-        type="range"
-        min={1}
-        max={5}
-        step="any"
-        value={handle}
-        aria-label="Your rating, 1 to 5"
-        aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
-        onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; setTouched(true); }}
-        onChange={(e) => {
-          const next = Number(e.target.value);
-          if (!held.current) return choose(Math.round(next));
-          if (Math.round(next) !== near) navigator.vibrate?.(8);
-          setDrag(next);
-        }}
-        onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
-        onPointerCancel={() => { held.current = false; setDrag(null); }}
-        onKeyDown={keys}
-        className={`star-slider mt-2 ${rated ? "" : "unrated"}`}
-        style={{ "--step": handle - 1 } as CSSProperties}
-      />
+      <div className="relative mt-2" style={{ "--step": position - 1 } as CSSProperties}>
+        {idle && <span aria-hidden className="slider-halo" />}
+        <input
+          id="rating"
+          type="range"
+          min={1}
+          max={5}
+          step="any"
+          value={position}
+          aria-label="Your rating, 1 to 5"
+          aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
+          onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; setTouched(true); }}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            if (!held.current) return choose(Math.round(next));
+            if (Math.round(next) !== near) navigator.vibrate?.(8);
+            setDrag(next);
+          }}
+          onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
+          onPointerCancel={() => { held.current = false; setDrag(null); }}
+          onKeyDown={keys}
+          className={`star-slider relative ${rated ? "" : "unrated"}`}
+          style={{ "--step": position - 1 } as CSSProperties}
+        />
+        {showing && <span aria-hidden className="slider-finger">👆</span>}
+      </div>
       {/* Shortcuts for a pointer; the slider itself covers keyboard and screen readers. */}
       <div aria-hidden className="flex justify-between px-1">
         {[1, 2, 3, 4, 5].map((n) => (
