@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
-import { Stamp, VERDICTS } from "@/components/rating";
+import { Stamp, Stars, VERDICTS } from "@/components/rating";
 import { Chevron } from "@/components/chevron";
 import { ShareButton } from "@/components/share-button";
 import { tint } from "@/components/tints";
@@ -145,9 +145,9 @@ export default async function RestaurantScreen({
               return (
                 <li key={review.id} id={`review-${review.id}`} className="lift rise scroll-mt-20">
                   <article className={`ticket ${mine ? "!bg-fresh" : ""}`}>
-                    <div className="label flex justify-between gap-3">
+                    <div className="label flex items-center justify-between gap-3">
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
-                      <span className="font-bold text-ink">{review.rating}/5</span>
+                      <Stars value={review.rating} />
                     </div>
                     <blockquote className="mt-2 whitespace-pre-line break-words font-display text-lg leading-relaxed">{review.comment}</blockquote>
                     {(review.dish || review.tags.length > 0) && (

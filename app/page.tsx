@@ -23,19 +23,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
     <>
       <Hero city={city} {...hero} />
 
-      <ul className="ticket grid gap-4 sm:grid-cols-3">
-        {[
-          ["No sign-up", "A rating and one line is enough to post."],
-          ["The score adds up", "Every place shows how its reviews split."],
-          ["Readers keep it clean", "Three reports hide a review."],
-        ].map(([title, text]) => (
-          <li key={title}>
-            <p className="font-display font-bold">{title}</p>
-            <p className="text-sm text-muted">{text}</p>
-          </li>
-        ))}
-      </ul>
-
       <h2 id="places" className="mt-10 scroll-mt-20 font-display text-2xl font-bold tracking-tight">All places</h2>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
         <QuerySelect

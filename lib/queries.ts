@@ -118,10 +118,10 @@ export async function getRestaurant(
   };
 }
 
-// Real totals for the home hero, plus one well-liked place picked afresh on each visit.
+// Real totals for the home hero, plus a shuffled handful of well-liked places for the order printer.
 export async function getHero(city: string | null = null) {
   const sql = db();
-  const [[totals], [pick]] = await Promise.all([
+  const [[totals], picks] = await Promise.all([
     sql`
       SELECT COUNT(DISTINCT r.id)::int AS places, COUNT(DISTINCT r.city)::int AS cities, COUNT(v.id)::int AS reviews
       FROM restaurants r LEFT JOIN visible_reviews v ON v.restaurant_id = r.id
@@ -146,7 +146,7 @@ export async function getHero(city: string | null = null) {
         WHERE restaurant_id = r.id AND rating >= 4 ORDER BY created_at DESC LIMIT 1
       ) q ON TRUE
       WHERE r.is_listed AND s.average >= 4 AND (${city}::text IS NULL OR r.city = ${city}::text)
-      ORDER BY RANDOM() LIMIT 1`,
+      ORDER BY RANDOM() LIMIT 8`,
   ]);
-  return { ...(totals as { places: number; cities: number; reviews: number }), pick: (pick ?? null) as HeroPick | null };
+  return { ...(totals as { places: number; cities: number; reviews: number }), picks: picks as HeroPick[] };
 }

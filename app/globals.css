@@ -142,14 +142,48 @@ select:active { transform: scale(0.97); }
 .row:active, .choice:active { transform: scale(0.98); }
 a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 
-/* The hero ticket sits on two loose slips that fan out under the pointer. */
-.slip { position: absolute !important; inset: 1.5rem 0.75rem 0.5rem; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
-.slip-left { transform: rotate(-5deg); }
-.slip-right { transform: rotate(4deg); }
-@media (hover: hover) {
-  .deck:hover .slip-left { transform: rotate(-9deg) translateX(-6px); }
-  .deck:hover .slip-right { transform: rotate(8deg) translateX(6px); }
+/* The hero: a hot kitchen with an order printer. Its colours are the same in light and dark. */
+.kitchen {
+  background:
+    radial-gradient(70% 55% at 75% 25%, rgb(255 140 40 / 0.55), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 56px),
+    #b42a16;
 }
+.punch {
+  min-height: 3.5rem; border-radius: 999px; background: #ffd23f; color: #1d2a6d; padding: 0 1.75rem;
+  font-weight: 800; font-size: 1.0625rem; cursor: pointer; box-shadow: 0 6px 0 #1d2a6d;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.punch:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #1d2a6d; }
+.punch:active { transform: translateY(6px); box-shadow: 0 0 0 #1d2a6d; }
+.ghost {
+  display: inline-flex; min-height: 3.5rem; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0 1.5rem;
+  border: 2px solid rgb(255 255 255 / 0.55); font-weight: 700; transition: background-color .2s ease;
+}
+.ghost:hover { background: rgb(255 255 255 / 0.14); }
+.ghost:hover .arrow { transform: translateY(3px); }
+
+/* Thermal paper with a torn bottom edge. */
+.receipt {
+  background: #fffdf6;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.slip-link:hover .arrow { transform: translateX(5px); }
+/* Feeds out in little jerks, the way a receipt printer does. */
+@keyframes feed { from { transform: translateY(-104%); } }
+.print { animation: feed 1.3s steps(18, end) .15s backwards; }
+.after-tear { animation-delay: .35s; }
+@keyframes fall { to { transform: translate(-45%, 75%) rotate(-28deg); opacity: 0; } }
+.fall { animation: fall .7s cubic-bezier(.5, -0.2, .8, .6) forwards; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+.led { animation: blink .25s linear 6; box-shadow: 0 0 10px #3ddc84; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 34s linear infinite; }
+.marquee-back { animation: marquee 40s linear infinite reverse; }
+.ribbon:hover ul { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .fall { display: none; } }
+
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Cards rise in as the page opens. Uses translate, so it never fights the hover transform. */
