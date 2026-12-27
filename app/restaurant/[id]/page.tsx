@@ -87,7 +87,10 @@ export default async function RestaurantScreen({
                       const on = stars === b.stars;
                       const cells = (
                         <>
-                          <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
+                          <span className="flex w-24 shrink-0 flex-col gap-0.5 py-1 leading-tight">
+                            {VERDICTS[b.stars - 1]}
+                            <Stars value={b.stars} size={13} />
+                          </span>
                           <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/12">
                             <span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} />
                           </span>
