@@ -6,11 +6,14 @@ import { STAR, VERDICTS } from "./rating";
 const LINES = ["We’ll warn the others.", "Something was off.", "Fine, but no story to tell.", "Worth going back.", "Tell everyone."];
 const TONES = [[255, 154, 139], [255, 184, 128], [255, 219, 112], [200, 231, 140], [134, 224, 160]];
 
-// The stage colour blends between neighbouring ratings while the handle moves.
-function tone(position: number) {
+// Richer shades of the same run, for the liquid in the tube.
+const LIQUIDS = [[232, 72, 55], [242, 126, 45], [240, 165, 0], [132, 190, 48], [34, 170, 96]];
+
+// Colours blend between neighbouring ratings while the handle moves.
+function tone(position: number, shades = TONES) {
   const low = Math.min(Math.floor(position) - 1, 3);
   const mix = position - 1 - low;
-  return `rgb(${TONES[low].map((c, i) => Math.round(c + (TONES[low + 1][i] - c) * mix)).join(" ")})`;
+  return `rgb(${shades[low].map((c, i) => Math.round(c + (shades[low + 1][i] - c) * mix)).join(" ")})`;
 }
 
 export function RatingSlider({ value, onChange }: { value: number; onChange: (rating: number) => void }) {
@@ -84,28 +87,42 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
         )}
       </div>
 
-      <input
-        id="rating"
-        type="range"
-        min={1}
-        max={5}
-        step="any"
-        value={position}
-        aria-label="Your rating, 1 to 5"
-        aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
-        onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; }}
-        onChange={(e) => {
-          const next = Number(e.target.value);
-          if (!held.current) return choose(Math.round(next));
-          if (Math.round(next) !== near) navigator.vibrate?.(8);
-          setDrag(next);
-        }}
-        onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
-        onPointerCancel={() => { held.current = false; setDrag(null); }}
-        onKeyDown={keys}
-        className={`star-slider mt-2 ${rated ? "" : "unrated"}`}
-        style={{ "--step": position - 1 } as CSSProperties}
-      />
+      {/* A glass tube of liquid behind the handle; it sloshes harder while the handle moves. */}
+      <div
+        className={`relative mt-2 ${drag === null ? "" : "sloshing"}`}
+        style={{ "--step": position - 1, "--liquid": tone(position, LIQUIDS) } as CSSProperties}
+      >
+        <div aria-hidden className="tube">
+          {rated && (
+            <div className="juice">
+              <span className="wave wave-back" />
+              <span className="wave" />
+              {[18, 46, 72].map((left, i) => <span key={left} className="bubble" style={{ left: `${left}%`, animationDelay: `${i * 0.7}s` }} />)}
+            </div>
+          )}
+        </div>
+        <input
+          id="rating"
+          type="range"
+          min={1}
+          max={5}
+          step="any"
+          value={position}
+          aria-label="Your rating, 1 to 5"
+          aria-valuetext={value ? `${value} out of 5, ${VERDICTS[value - 1]}` : "Not rated yet"}
+          onPointerDown={() => { cancelAnimationFrame(frame.current); held.current = true; }}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            if (!held.current) return choose(Math.round(next));
+            if (Math.round(next) !== near) navigator.vibrate?.(8);
+            setDrag(next);
+          }}
+          onPointerUp={(e) => { held.current = false; settle(Number(e.currentTarget.value)); }}
+          onPointerCancel={() => { held.current = false; setDrag(null); }}
+          onKeyDown={keys}
+          className={`star-slider relative ${rated ? "" : "unrated"}`}
+        />
+      </div>
       {/* Shortcuts for a pointer; the slider itself covers keyboard and screen readers. */}
       <div aria-hidden className="flex justify-between px-1">
         {[1, 2, 3, 4, 5].map((n) => (

@@ -188,13 +188,10 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 .star-slider {
   -webkit-appearance: none; appearance: none; width: 100%; height: 3.25rem; background: transparent; cursor: pointer;
   --thumb-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23f0a500' d='M10 1.3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.7l-5.3 2.9 1.1-5.9L1.4 7.6l6-.8z'/%3E%3C/svg%3E");
-  /* Gold up to the middle of the handle. */
-  --edge: calc(1.5rem + (100% - 3rem) * var(--step) / 4);
-  --track: linear-gradient(90deg, #f0a500 var(--edge), color-mix(in srgb, var(--color-ink) 14%, transparent) var(--edge));
 }
-.star-slider.unrated { --thumb-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23b9bac6' d='M10 1.3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.7l-5.3 2.9 1.1-5.9L1.4 7.6l6-.8z'/%3E%3C/svg%3E"); --track: color-mix(in srgb, var(--color-ink) 14%, transparent); }
-.star-slider::-webkit-slider-runnable-track { height: 0.75rem; border-radius: 999px; background: var(--track); }
-.star-slider::-moz-range-track { height: 0.75rem; border-radius: 999px; background: var(--track); }
+.star-slider.unrated { --thumb-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23b9bac6' d='M10 1.3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.7l-5.3 2.9 1.1-5.9L1.4 7.6l6-.8z'/%3E%3C/svg%3E"); }
+.star-slider::-webkit-slider-runnable-track { height: 0.75rem; background: transparent; }
+.star-slider::-moz-range-track { height: 0.75rem; background: transparent; }
 .star-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 3rem; height: 3rem; border-radius: 999px; border: 0;
   background: #fff var(--thumb-star) center / 2rem no-repeat; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.06);
   transition: scale .2s cubic-bezier(.3, 1.6, .5, 1); rotate: calc(var(--step) * 72deg); margin-top: -1.125rem; }
@@ -215,6 +212,26 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 @keyframes face-shake { 20%, 60% { transform: translateX(-7px) rotate(-5deg); } 40%, 80% { transform: translateX(7px) rotate(5deg); } }
 .face-shake { animation: face-shake .45s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
+.tube {
+  position: absolute; inset: 50% 0 auto; height: 1.75rem; translate: 0 -50%; overflow: hidden; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.18), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+/* A streak of light along the glass. */
+.tube::after { content: ""; position: absolute; inset: 3px 12px auto; height: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.45); }
+.juice { position: relative; height: 100%; width: calc(1.5rem + (100% - 3rem) * var(--step) / 4); overflow: hidden; }
+.wave {
+  position: absolute; inset: 0; background: var(--liquid);
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q12 2 24 8T48 8V28H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--shape) 0 0 / 3rem 100% repeat-x; mask: var(--shape) 0 0 / 3rem 100% repeat-x;
+  animation: flow 1.8s linear infinite;
+}
+.wave-back { opacity: 0.45; translate: 0 -3px; animation: flow 2.9s linear infinite reverse; }
+.sloshing .wave { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28' preserveAspectRatio='none'%3E%3Cpath d='M0 11Q12 -2 24 11T48 11V28H0Z'/%3E%3C/svg%3E"); animation-duration: .6s; }
+.bubble { position: absolute; bottom: -6px; width: 5px; height: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.65); animation: bubble 2.1s ease-in infinite backwards; }
+@keyframes flow { to { -webkit-mask-position: 3rem 0; mask-position: 3rem 0; } }
+@keyframes bubble { to { transform: translateY(-1.5rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bubble { display: none; } }
 @keyframes drop { from { opacity: 0; scale: 1.4; rotate: -6deg; } }
 .verdict { animation: drop .25s ease-out; }
 
