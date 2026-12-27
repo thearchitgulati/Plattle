@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Photo } from "@/components/photo";
 import { SampleTag, Stamp, VERDICTS } from "@/components/rating";
 import { ShareButton } from "@/components/share-button";
+import { QuerySelect } from "@/components/query-select";
 import { getRestaurant } from "@/lib/queries";
 import { SORTS, type Sort } from "@/lib/types";
 
@@ -33,13 +35,22 @@ export default async function RestaurantScreen({
         <ShareButton title={r.name} />
       </div>
 
-      {posted > 0 && <p role="status" className="mt-4 bg-marker p-3 font-bold">Your ticket is in. Thank you.</p>}
+      {posted > 0 && <p role="status" className="mt-4 bg-marker p-3 font-bold">Thanks! Your review is live.</p>}
 
       {/* The bill: the verdict first, then what to order, then how the score adds up. */}
-      <section className="ticket mt-4">
+      <figure className="mt-4">
+        <Photo src={r.photoUrl} className="h-52 w-full sm:h-64" />
+        {r.photoCredit && (
+          <figcaption className="mt-1 text-right text-[0.65rem] text-muted">
+            Dish photo for illustration: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
+          </figcaption>
+        )}
+      </figure>
+
+      <section className="ticket mt-3">
         <div className="text-center">
           <h1 className="font-display text-4xl font-bold">{r.name}</h1>
-          <p className="label mt-2">{r.cuisine} / {r.area} {r.isSample && <SampleTag />}</p>
+          <p className="label mt-2">{r.cuisine} / {r.area}, {r.city} {r.isSample && <SampleTag />}</p>
         </div>
         <div className="perforation my-5" />
 
@@ -49,7 +60,7 @@ export default async function RestaurantScreen({
             <p className="font-display text-2xl font-bold leading-tight">
               {r.totalReviews === 0 ? "No verdict yet" : `${r.likedCount} of ${r.totalReviews} liked it`}
             </p>
-            {r.earlyDays && r.totalReviews > 0 && <p className="mt-1 text-xs text-muted">Early days: too few reviews to be sure.</p>}
+            {r.earlyDays && r.totalReviews > 0 && <p className="mt-1 text-xs text-muted">Only a few reviews so far, so go easy on the score.</p>}
             {r.recentRating !== null && <p className="mt-1 text-xs font-bold">Last 30 days: {r.recentRating.toFixed(1)}</p>}
           </div>
         </div>
@@ -57,9 +68,9 @@ export default async function RestaurantScreen({
         {(r.dishes.length > 0 || r.praised.length > 0 || r.criticised.length > 0) && (
           <dl className="perforation mt-5 space-y-2 pt-4 text-sm">
             {[
-              ["Order this", r.dishes.map((d) => `${d.dish} (${d.count})`)],
-              ["Praised for", r.praised.map((t) => `${t.tag} (${t.count})`)],
-              ["Watch out for", r.criticised.map((t) => `${t.tag} (${t.count})`)],
+              ["Must try", r.dishes.map((d) => `${d.dish} (${d.count})`)],
+              ["People liked", r.praised.map((t) => `${t.tag} (${t.count})`)],
+              ["Complaints", r.criticised.map((t) => `${t.tag} (${t.count})`)],
             ].map(([term, items]) => (items as string[]).length > 0 && (
               <div key={term as string} className="flex gap-3">
                 <dt className="label w-28 shrink-0 pt-0.5">{term}</dt>
@@ -80,25 +91,25 @@ export default async function RestaurantScreen({
             </li>
           ))}
         </ul>
-        {r.totalReviews > 0 && <p className="mt-2 text-center text-xs text-muted">Tap a row to read just those.</p>}
+        {r.totalReviews > 0 && <p className="mt-2 text-center text-xs text-muted">Tap a bar to see only those reviews.</p>}
       </section>
 
       <div id="reviews" className="mt-8 flex scroll-mt-4 flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold italic">{stars ? `“${VERDICTS[stars - 1]}” only` : "From other tables"}</h2>
+        <h2 className="font-display text-2xl font-bold italic">{stars ? `“${VERDICTS[stars - 1]}” only` : "What people said"}</h2>
         {r.totalReviews > 0 && (
-          <nav aria-label="Sort reviews" className="flex gap-3 text-xs">
-            {stars && <Link href={href(sort, null)} scroll={false} className="px-1 py-1 underline">Show all</Link>}
-            {(Object.keys(SORTS) as Sort[]).map((key) => (
-              <Link key={key} href={href(key, stars)} scroll={false} aria-current={key === sort ? "true" : undefined} className={key === sort ? "bg-marker px-1 py-1 font-bold" : "px-1 py-1 underline underline-offset-4"}>
-                {SORTS[key]}
-              </Link>
-            ))}
-          </nav>
+          <div className="flex items-center gap-4">
+            {stars && <Link href={href(sort, null)} scroll={false} className="text-xs underline">Show all</Link>}
+            <QuerySelect
+              label="Sort"
+              value={sort}
+              options={(Object.keys(SORTS) as Sort[]).map((key) => ({ value: key, label: SORTS[key], href: href(key, stars) }))}
+            />
+          </div>
         )}
       </div>
 
       {r.listed.length === 0 && (
-        <p className="ticket mt-4">{r.totalReviews === 0 ? "No tickets yet. Yours would be the first." : "Nobody has said that about this place."}</p>
+        <p className="ticket mt-4">{r.totalReviews === 0 ? "No reviews yet. Eaten here? Tell the next person what to order." : "No reviews with that rating yet."}</p>
       )}
 
       <ul className="mt-4 space-y-4">
@@ -108,7 +119,7 @@ export default async function RestaurantScreen({
           return (
             <li key={review.id} className={`ticket ${mine ? "-rotate-1 shadow-[0_0_0_3px_var(--color-marker)]" : ""}`}>
               <div className="label flex justify-between gap-3">
-                <span>{mine ? "Yours" : latest ? `Just in · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
+                <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
                 <span className="font-bold text-ink">{review.rating}/5</span>
               </div>
               <blockquote className="mt-3 whitespace-pre-line break-words font-display text-xl leading-snug">{review.comment}</blockquote>
@@ -128,7 +139,7 @@ export default async function RestaurantScreen({
       </ul>
 
       <div className="sticky bottom-0 bg-table py-4">
-        <Link href={`/review/${r.id}`} className="button">Add your ticket</Link>
+        <Link href={`/review/${r.id}`} className="button">Write a review</Link>
       </div>
     </>
   );

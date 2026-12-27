@@ -6,6 +6,7 @@ export default function Privacy() {
       <p>When you report a review we store the reason and the time.</p>
       <p>To limit spam we also store a scrambled fingerprint of your network address with each review and report. We do not store the address itself.</p>
       <p>A review reported by three different people is hidden.</p>
+      <p>Dish photos load from Wikimedia Commons, so your browser contacts Wikimedia to show them.</p>
       <p>There are no accounts, and the app sets no tracking cookies. Our hosting and database providers (Vercel and Neon) process requests to run the site.</p>
     </div>
   );

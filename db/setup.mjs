@@ -18,6 +18,8 @@ async function run(name) {
 if (existing.length === 0) await run("./schema.sql");
 await run("./upgrade.sql");
 await run("./upgrade-rules.sql");
+await run("./upgrade-places.sql");
+await run("./upgrade-cities.sql");
 
 console.table(await sql`SELECT * FROM restaurants ORDER BY id`);
 console.table(await sql`SELECT * FROM reviews ORDER BY id`);

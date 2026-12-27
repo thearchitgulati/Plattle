@@ -49,3 +49,9 @@ body {
   }
   .field:focus { outline: none; background: color-mix(in srgb, var(--color-marker) 25%, transparent); }
 }
+
+/* A faint grain so the table reads as a surface, not a flat fill. */
+body {
+  background-image: radial-gradient(#1d2a6d0d 1px, transparent 1px);
+  background-size: 14px 14px;
+}

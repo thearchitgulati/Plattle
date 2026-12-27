@@ -16,7 +16,11 @@ export type Restaurant = {
   name: string;
   cuisine: string;
   area: string;
+  city: string;
   isSample: boolean;
+  photoUrl: string | null;
+  photoCredit: string | null;
+  photoPage: string | null;
 };
 
 export type Stats = {
@@ -47,5 +51,5 @@ export type RestaurantPage = Restaurant &
 export const SORTS = { newest: "Newest", highest: "Highest", lowest: "Lowest" } as const;
 export type Sort = keyof typeof SORTS;
 
-export const ORDERS = { best: "Best bet", busy: "Most reviewed", fresh: "Just reviewed" } as const;
+export const ORDERS = { best: "Top rated", busy: "Most reviewed", fresh: "Newly reviewed" } as const;
 export type Order = keyof typeof ORDERS;

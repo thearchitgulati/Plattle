@@ -20,7 +20,7 @@ export function ShareButton({ title }: { title: string }) {
 
   return (
     <button type="button" onClick={share} className="back">
-      {copied ? "Link copied" : "Share with your table"}
+      {copied ? "Link copied" : "Share this place"}
     </button>
   );
 }

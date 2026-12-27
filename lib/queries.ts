@@ -2,10 +2,19 @@
 import { db, isId } from "./db";
 import type { Order, RestaurantCard, RestaurantPage, Review, Sort } from "./types";
 
-export async function listRestaurants(order: Order = "best") {
+export async function listCities() {
+  const rows = await db()`SELECT DISTINCT city FROM restaurants WHERE is_listed ORDER BY city`;
+  return rows.map((r) => r.city as string);
+}
+
+export async function listRestaurants(order: Order = "best", city: string | null = null) {
   const rows = await db()`
-    WITH overall AS (SELECT COALESCE(AVG(rating), 3) AS mean FROM visible_reviews)
-    SELECT r.id, r.name, r.cuisine, r.area, r.is_sample AS "isSample",
+    WITH overall AS (
+      SELECT COALESCE(AVG(v.rating), 3) AS mean
+      FROM visible_reviews v JOIN restaurants p ON p.id = v.restaurant_id AND p.is_listed AND NOT p.is_sample
+    )
+    SELECT r.id, r.name, r.cuisine, r.area, r.city, r.is_sample AS "isSample",
+           r.photo_url AS "photoUrl", r.photo_credit AS "photoCredit", r.photo_page AS "photoPage",
            s."averageRating", s."totalReviews", s."likedCount", s."totalReviews" < 5 AS "earlyDays",
            d.dish AS "topDish",
            l.comment AS "latestComment", COALESCE(l.reviewer_name, 'Guest') AS "latestName"
@@ -27,6 +36,7 @@ export async function listRestaurants(order: Order = "best") {
       SELECT comment, reviewer_name, created_at FROM visible_reviews
       WHERE restaurant_id = r.id ORDER BY created_at DESC, id DESC LIMIT 1
     ) l ON TRUE
+    WHERE r.is_listed AND (${city}::text IS NULL OR r.city = ${city}::text)
     ORDER BY
       CASE WHEN ${order} = 'best' THEN (s.total + 5 * o.mean) / (s."totalReviews" + 5) END DESC,
       CASE WHEN ${order} = 'busy' THEN s."totalReviews" END DESC,
@@ -44,7 +54,9 @@ export async function getRestaurant(
   const sql = db();
 
   const [restaurant] = await sql`
-    SELECT id, name, cuisine, area, is_sample AS "isSample" FROM restaurants WHERE id = ${id}`;
+    SELECT r.id, r.name, r.cuisine, r.area, r.city, r.is_sample AS "isSample",
+           r.photo_url AS "photoUrl", r.photo_credit AS "photoCredit", r.photo_page AS "photoPage"
+    FROM restaurants r WHERE r.id = ${id} AND r.is_listed`;
   if (!restaurant) return null;
 
   const [[stats], breakdown, dishes, tags, all, listed] = await Promise.all([
@@ -94,7 +106,7 @@ export async function getRestaurant(
   const pick = (good: boolean) => tagged.filter((t) => t.good === good).map(({ tag, count }) => ({ tag, count }));
 
   return {
-    ...(restaurant as Pick<RestaurantPage, "id" | "name" | "cuisine" | "area" | "isSample">),
+    ...(restaurant as Pick<RestaurantPage, "id" | "name" | "cuisine" | "area" | "city" | "isSample" | "photoUrl" | "photoCredit" | "photoPage">),
     ...(stats as Pick<RestaurantPage, "averageRating" | "totalReviews" | "earlyDays" | "likedCount" | "recentRating">),
     breakdown: breakdown as RestaurantPage["breakdown"],
     dishes: dishes as RestaurantPage["dishes"],

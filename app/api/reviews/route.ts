@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   const sql = db();
-  const found = isId(restaurantId) ? await sql`SELECT 1 FROM restaurants WHERE id = ${restaurantId}` : [];
+  const found = isId(restaurantId) ? await sql`SELECT 1 FROM restaurants WHERE id = ${restaurantId} AND is_listed` : [];
   if (found.length === 0) return reject("That restaurant does not exist");
 
   // A retry of a review that already landed is a success, not a second review.
