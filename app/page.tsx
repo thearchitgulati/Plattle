@@ -1,46 +1,51 @@
 import Link from "next/link";
-import { RatingBadge, SampleTag } from "@/components/rating";
+import { SampleTag, Stamp } from "@/components/rating";
 import { listRestaurants } from "@/lib/queries";
+import { ORDERS, type Order } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const restaurants = await listRestaurants();
+export default async function Home({ searchParams }: { searchParams: Promise<{ by?: string }> }) {
+  const by = (await searchParams).by;
+  const order: Order = by === "busy" || by === "fresh" ? by : "best";
+  const restaurants = await listRestaurants(order);
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Where should we eat?</h1>
-      <p className="mt-2 text-muted">Ratings and reviews from people who ate there.</p>
+      <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">
+        Before you order, read <span className="bg-marker px-1 italic">the last table.</span>
+      </h1>
 
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {restaurants.map((r) => (
-          <li key={r.id}>
-            <Link href={`/restaurant/${r.id}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-brand">
-              <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/art/${r.art}.svg`} alt="" width={320} height={180} className="aspect-video w-full" />
-                {r.isSample && <span className="absolute left-3 top-3"><SampleTag /></span>}
+      <nav aria-label="Order places by" className="mt-6 flex flex-wrap gap-2 text-xs">
+        {(Object.keys(ORDERS) as Order[]).map((key) => (
+          <Link key={key} href={`/?by=${key}`} scroll={false} aria-current={key === order ? "true" : undefined} className={`border-2 border-ink px-3 py-2 ${key === order ? "bg-ink text-paper" : ""}`}>
+            {ORDERS[key]}
+          </Link>
+        ))}
+      </nav>
+
+      <ol className="ticket mt-4">
+        {restaurants.map((r, i) => (
+          <li key={r.id} className={i ? "perforation" : ""}>
+            <Link href={`/restaurant/${r.id}`} className="group flex items-center gap-4 py-5">
+              <div className="min-w-0 flex-1">
+                {order === "best" && i === 0 && r.totalReviews > 0 && <p className="label mb-1 text-ink">★ Our best bet</p>}
+                <h2 className="font-display text-2xl font-bold group-hover:underline">{r.name}</h2>
+                <p className="label mt-1">{r.cuisine} / {r.area} {r.isSample && <SampleTag />}</p>
+                {r.topDish && <p className="mt-3 text-sm">Order the <span className="bg-marker px-1 font-bold">{r.topDish}</span></p>}
+                <p className="mt-2 line-clamp-2 break-words font-display italic">
+                  {r.latestComment ? `“${r.latestComment}”` : "Nobody has written yet."}
+                </p>
+                <p className="mt-2 text-xs text-muted">
+                  {r.totalReviews > 0 ? `${r.likedCount} of ${r.totalReviews} liked it` : "No reviews"}
+                  {r.earlyDays && r.totalReviews > 0 && " · early days"}
+                </p>
               </div>
-              <div className="flex flex-1 flex-col p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-lg font-bold">{r.name}</h2>
-                  <RatingBadge value={r.averageRating} />
-                </div>
-                <p className="mt-1 text-sm text-muted">{r.cuisine}</p>
-                <p className="text-sm text-muted">{r.area}</p>
-                <div className="mt-auto pt-4">
-                  <div className="border-t border-line pt-3">
-                    <p className="line-clamp-2 break-words">{r.latestComment ? `“${r.latestComment}”` : "No reviews yet. Be the first."}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {r.latestComment && `${r.latestName} · `}{r.totalReviews} {r.totalReviews === 1 ? "review" : "reviews"}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <Stamp value={r.averageRating} />
             </Link>
           </li>
         ))}
-      </ul>
+      </ol>
     </>
   );
 }

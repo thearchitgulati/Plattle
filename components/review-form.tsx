@@ -1,19 +1,32 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { COMMENT_MIN, TAGS } from "@/lib/types";
+import { VERDICTS } from "./rating";
 
-const WORDS = ["Bad", "Poor", "Okay", "Good", "Great"];
-const field = "mt-1 block w-full rounded-lg border border-line bg-white p-3 focus:border-brand focus:outline-none";
-
-export function ReviewForm({ restaurantId, initialRating }: { restaurantId: number; initialRating: number }) {
+export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: number; restaurantName: string }) {
   const router = useRouter();
   const requestId = useRef<string | null>(null);
-  const [rating, setRating] = useState(initialRating);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [name, setName] = useState("");
+  const [dish, setDish] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"editing" | "sending" | "sent">("editing");
+
+  // Warn before a reload or closed tab throws away what was typed.
+  const unsent = comment !== "" && status !== "sent";
+  useEffect(() => {
+    if (!unsent) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsent]);
+
+  const short = COMMENT_MIN - comment.trim().length;
+  const missing = rating === 0 ? "Tick a verdict to continue." : short > 0 ? `Write ${short} more ${short === 1 ? "character" : "characters"}.` : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -24,12 +37,12 @@ export function ReviewForm({ restaurantId, initialRating }: { restaurantId: numb
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ restaurantId, rating, comment, name, requestId: requestId.current }),
+        body: JSON.stringify({ restaurantId, rating, comment, name, dish, tags, requestId: requestId.current }),
       });
       const body = await res.json();
       if (res.ok) {
         setStatus("sent");
-        router.push(`/restaurant/${restaurantId}`);
+        router.push(`/restaurant/${restaurantId}?posted=${body.reviewId}`);
         router.refresh();
         return;
       }
@@ -41,38 +54,57 @@ export function ReviewForm({ restaurantId, initialRating }: { restaurantId: numb
   }
 
   return (
-    <form onSubmit={submit} className="mt-6">
-      <fieldset>
-        <legend className="font-semibold">Your rating</legend>
-        <div className="mt-2 grid grid-cols-5 gap-2">
-          {WORDS.map((word, i) => (
-            <label key={word} className="cursor-pointer">
-              <input type="radio" name="rating" value={i + 1} checked={rating === i + 1} onChange={() => setRating(i + 1)} className="peer sr-only" />
-              <span className="block rounded-lg border border-line bg-white py-2 text-center peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">
-                <span className="block font-bold">{i + 1} ★</span>
-                <span className="block text-xs">{word}</span>
-              </span>
+    <form onSubmit={submit} className="ticket mt-4">
+      <p className="label">Your ticket for</p>
+      <h1 className="font-display text-3xl font-bold">{restaurantName}</h1>
+
+      <fieldset className="perforation mt-5 pt-4">
+        <legend className="sr-only">Your rating</legend>
+        <p className="label mb-2">Tick one</p>
+        {[5, 4, 3, 2, 1].map((n) => (
+          <label key={n} className="flex cursor-pointer items-center gap-3 px-1 py-2.5 has-checked:bg-marker has-focus-visible:outline-2">
+            <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="peer sr-only" />
+            <span aria-hidden className="flex size-6 items-center justify-center border-2 border-ink font-bold">{rating === n ? "✓" : ""}</span>
+            <span className="flex-1 font-display text-xl">{VERDICTS[n - 1]}</span>
+            <span className="text-sm">{n}/5</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="perforation mt-4 pt-4">
+        <legend className="sr-only">What stood out</legend>
+        <p className="label mb-2">What stood out? (optional)</p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {TAGS.map((tag) => (
+            <label key={tag} className="cursor-pointer border-2 border-ink px-3 py-2 has-checked:bg-marker has-focus-visible:outline-2">
+              <input type="checkbox" className="sr-only" checked={tags.includes(tag)} onChange={(e) => setTags(e.target.checked ? [...tags, tag] : tags.filter((t) => t !== tag))} />
+              {tag}
             </label>
           ))}
         </div>
       </fieldset>
 
-      <label className="mt-5 block">
-        <span className="font-semibold">Your review</span>
-        <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={5} maxLength={1000} placeholder="How were the food, service and price?" className={field} />
+      <label className="perforation mt-4 block pt-4">
+        <span className="label">What happened?</span>
+        <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={4} maxLength={1000} placeholder="The food, the service, the bill" className="field" />
       </label>
 
       <label className="mt-5 block">
-        <span className="font-semibold">Your name</span> <span className="text-sm text-muted">(optional)</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" className={field} />
-        <span className="mt-1 block text-sm text-muted">Everyone can see this. Leave it empty to post as Guest.</span>
+        <span className="label">What did you order? (optional)</span>
+        <input value={dish} onChange={(e) => setDish(e.target.value)} maxLength={40} placeholder="Paneer burrito" className="field" />
       </label>
 
-      {error && <p role="alert" className="mt-3 font-semibold text-bad">{error}</p>}
+      <label className="mt-5 block">
+        <span className="label">Signed (optional, shown to everyone)</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" placeholder="Guest" className="field" />
+      </label>
 
-      <button type="submit" disabled={rating === 0 || comment.trim() === "" || status !== "editing"} className="mt-6 w-full rounded-lg bg-brand py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">
-        {status === "sent" ? "Thanks!" : status === "sending" ? "Posting…" : "Post review"}
+      {error && <p role="alert" className="mt-4 bg-marker p-2 font-bold">{error}</p>}
+
+      <button type="submit" disabled={missing !== null || status !== "editing"} className="button mt-6">
+        {status === "sent" ? "Thanks!" : status === "sending" ? "Sending…" : "Hand it in"}
       </button>
+      {missing && <p className="mt-3 text-center text-xs text-muted">{missing}</p>}
     </form>
   );
 }

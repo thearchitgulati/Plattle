@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RatingBadge, SampleTag, Stars } from "@/components/rating";
+import { SampleTag, Stamp, VERDICTS } from "@/components/rating";
+import { ShareButton } from "@/components/share-button";
 import { getRestaurant } from "@/lib/queries";
 import { SORTS, type Sort } from "@/lib/types";
 
@@ -13,108 +14,121 @@ export default async function RestaurantScreen({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ sort?: string; stars?: string; posted?: string }>;
 }) {
-  const asked = (await searchParams).sort;
-  const sort: Sort = asked === "highest" || asked === "lowest" ? asked : "newest";
-  const r = await getRestaurant(Number((await params).id), sort);
+  const query = await searchParams;
+  const sort: Sort = query.sort === "highest" || query.sort === "lowest" ? query.sort : "newest";
+  const stars = [1, 2, 3, 4, 5].includes(Number(query.stars)) ? Number(query.stars) : null;
+  const r = await getRestaurant(Number((await params).id), sort, stars);
   if (!r) notFound();
+
+  const href = (nextSort: Sort, nextStars: number | null) =>
+    `/restaurant/${r.id}?sort=${nextSort}${nextStars ? `&stars=${nextStars}` : ""}#reviews`;
+  const posted = Number(query.posted);
 
   return (
     <>
-      <Link href="/" className="text-sm text-brand underline underline-offset-4">‹ All places</Link>
-
-      <div className="mt-4 grid gap-6 md:grid-cols-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/art/${r.art}.svg`} alt="" width={320} height={180} className="aspect-video w-full rounded-2xl md:order-2" />
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{r.name}</h1>
-            <RatingBadge value={r.averageRating} />
-          </div>
-          <p className="mt-1 text-muted">{r.cuisine} · {r.area} {r.isSample && <SampleTag />}</p>
-
-          <div className="mt-5 rounded-xl bg-brand-soft p-4">
-            <p className="font-semibold">Eaten here? Tap to rate it</p>
-            <div className="mt-3 grid grid-cols-5 gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Link key={n} href={`/review/${r.id}?rating=${n}`} aria-label={`Rate ${n} out of 5`} className="rounded-lg border border-brand/30 bg-white py-2 text-center font-semibold hover:border-brand">
-                  <span className="text-brand">★</span> {n}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="flex justify-between">
+        <Link href="/" className="back">← All places</Link>
+        <ShareButton title={r.name} />
       </div>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-[260px_1fr]">
-        <section>
-          <h2 className="text-lg font-bold">Ratings</h2>
-          {r.averageRating === null ? (
-            <p className="mt-2 text-muted">No ratings yet.</p>
-          ) : (
-            <>
-              <p className="mt-2 flex items-center gap-3">
-                <span className="text-6xl font-bold tracking-tight">{r.averageRating.toFixed(1)}</span>
-                <span>
-                  <Stars percent={r.starPercent} />
-                  <span className="block text-sm text-muted">{r.totalReviews} {r.totalReviews === 1 ? "review" : "reviews"}</span>
-                </span>
-              </p>
-              <ul className="mt-4 space-y-2 text-sm">
-                {r.breakdown.map((b) => (
-                  <li key={b.stars} className="flex items-center gap-2">
-                    <span className="w-7">{b.stars} ★</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                      <span className={`block h-full ${b.stars >= 4 ? "bg-good" : b.stars === 3 ? "bg-mid" : "bg-bad"}`} style={{ width: `${b.percent}%` }} />
-                    </span>
-                    <span className="w-6 text-right text-muted">{b.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+      {posted > 0 && <p role="status" className="mt-4 bg-marker p-3 font-bold">Your ticket is in. Thank you.</p>}
 
-        <section id="reviews">
-          <h2 className="text-lg font-bold">Reviews</h2>
-          {r.sorted.length === 0 ? (
-            <p className="mt-2">No reviews yet. <Link href={`/review/${r.id}`} className="text-brand underline">Be the first</Link>.</p>
-          ) : (
-            <>
-              <nav aria-label="Sort reviews" className="mt-3 flex gap-1 rounded-xl border border-line bg-white p-1 text-sm font-semibold">
-                {(Object.keys(SORTS) as Sort[]).map((key) => (
-                  <Link key={key} href={`/restaurant/${r.id}?sort=${key}`} scroll={false} aria-current={key === sort ? "true" : undefined} className={`flex-1 rounded-lg py-2 text-center ${key === sort ? "bg-brand text-white" : "text-muted"}`}>
-                    {SORTS[key]}
-                  </Link>
-                ))}
-              </nav>
-              <ul className="mt-4 space-y-3">
-                {r.sorted.map((review) => {
-                  const latest = review.id === r.latestReview?.id;
-                  return (
-                    <li key={review.id} className={`rounded-xl border bg-white p-4 ${latest ? "border-brand" : "border-line"}`}>
-                      {latest && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand">Latest review</p>}
-                      <div className="flex items-center gap-3">
-                        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft font-bold text-brand">
-                          {[...review.reviewerName][0]?.toUpperCase()}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold">{review.reviewerName}</p>
-                          <p className="text-xs text-muted">
-                            {when.format(new Date(review.createdAt))} · <Link href={`/report/${review.id}`} className="underline">Report</Link>
-                          </p>
-                        </div>
-                        <RatingBadge value={review.rating} />
-                      </div>
-                      <p className="mt-3 whitespace-pre-line break-words">{review.comment}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-        </section>
+      {/* The bill: the verdict first, then what to order, then how the score adds up. */}
+      <section className="ticket mt-4">
+        <div className="text-center">
+          <h1 className="font-display text-4xl font-bold">{r.name}</h1>
+          <p className="label mt-2">{r.cuisine} / {r.area} {r.isSample && <SampleTag />}</p>
+        </div>
+        <div className="perforation my-5" />
+
+        <div className="flex items-center gap-5">
+          <Stamp value={r.averageRating} large />
+          <div>
+            <p className="font-display text-2xl font-bold leading-tight">
+              {r.totalReviews === 0 ? "No verdict yet" : `${r.likedCount} of ${r.totalReviews} liked it`}
+            </p>
+            {r.earlyDays && r.totalReviews > 0 && <p className="mt-1 text-xs text-muted">Early days: too few reviews to be sure.</p>}
+            {r.recentRating !== null && <p className="mt-1 text-xs font-bold">Last 30 days: {r.recentRating.toFixed(1)}</p>}
+          </div>
+        </div>
+
+        {(r.dishes.length > 0 || r.praised.length > 0 || r.criticised.length > 0) && (
+          <dl className="perforation mt-5 space-y-2 pt-4 text-sm">
+            {[
+              ["Order this", r.dishes.map((d) => `${d.dish} (${d.count})`)],
+              ["Praised for", r.praised.map((t) => `${t.tag} (${t.count})`)],
+              ["Watch out for", r.criticised.map((t) => `${t.tag} (${t.count})`)],
+            ].map(([term, items]) => (items as string[]).length > 0 && (
+              <div key={term as string} className="flex gap-3">
+                <dt className="label w-28 shrink-0 pt-0.5">{term}</dt>
+                <dd className="min-w-0 break-words font-bold">{(items as string[]).join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <ul className="perforation mt-5 pt-3 text-xs">
+          {r.breakdown.map((b) => (
+            <li key={b.stars}>
+              <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex items-center gap-2 px-1 py-1.5 ${stars === b.stars ? "outline-2 outline-ink" : ""}`}>
+                <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
+                <span className="h-3 flex-1"><span className="block h-full bg-marker" style={{ width: `${b.percent}%` }} /></span>
+                <span className="w-5 text-right">{b.count}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {r.totalReviews > 0 && <p className="mt-2 text-center text-xs text-muted">Tap a row to read just those.</p>}
+      </section>
+
+      <div id="reviews" className="mt-8 flex scroll-mt-4 flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl font-bold italic">{stars ? `“${VERDICTS[stars - 1]}” only` : "From other tables"}</h2>
+        {r.totalReviews > 0 && (
+          <nav aria-label="Sort reviews" className="flex gap-3 text-xs">
+            {stars && <Link href={href(sort, null)} scroll={false} className="px-1 py-1 underline">Show all</Link>}
+            {(Object.keys(SORTS) as Sort[]).map((key) => (
+              <Link key={key} href={href(key, stars)} scroll={false} aria-current={key === sort ? "true" : undefined} className={key === sort ? "bg-marker px-1 py-1 font-bold" : "px-1 py-1 underline underline-offset-4"}>
+                {SORTS[key]}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      {r.listed.length === 0 && (
+        <p className="ticket mt-4">{r.totalReviews === 0 ? "No tickets yet. Yours would be the first." : "Nobody has said that about this place."}</p>
+      )}
+
+      <ul className="mt-4 space-y-4">
+        {r.listed.map((review) => {
+          const mine = review.id === posted;
+          const latest = review.id === r.latestReview?.id;
+          return (
+            <li key={review.id} className={`ticket ${mine ? "-rotate-1 shadow-[0_0_0_3px_var(--color-marker)]" : ""}`}>
+              <div className="label flex justify-between gap-3">
+                <span>{mine ? "Yours" : latest ? `Just in · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
+                <span className="font-bold text-ink">{review.rating}/5</span>
+              </div>
+              <blockquote className="mt-3 whitespace-pre-line break-words font-display text-xl leading-snug">{review.comment}</blockquote>
+              {(review.dish || review.tags.length > 0) && (
+                <p className="mt-3 flex flex-wrap gap-2 text-xs">
+                  {review.dish && <span className="break-all bg-marker px-2 py-1 font-bold">Had: {review.dish}</span>}
+                  {review.tags.map((tag) => <span key={tag} className="border border-rule px-2 py-1">{tag}</span>)}
+                </p>
+              )}
+              <p className="perforation mt-4 flex justify-between gap-3 pt-2 text-xs text-muted">
+                <span className="min-w-0 break-words">{review.reviewerName} · {when.format(new Date(review.createdAt))}</span>
+                <Link href={`/report/${review.id}`} className="underline">Report</Link>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="sticky bottom-0 bg-table py-4">
+        <Link href={`/review/${r.id}`} className="button">Add your ticket</Link>
       </div>
     </>
   );

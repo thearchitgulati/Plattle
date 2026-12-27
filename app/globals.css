@@ -1,21 +1,51 @@
 @import "tailwindcss";
 
+/* The idea: a restaurant order ticket. Cream paper, blue ballpoint, marigold highlighter. */
 @theme {
-  --color-paper: #fbf9f7;
-  --color-ink: #211d1a;
-  --color-muted: #665f58;
-  --color-line: #e8e2db;
-  --color-brand: #c2361f;
-  --color-brand-soft: #fcefec;
-  --color-good: #1f7a41;
-  --color-mid: #95660a;
-  --color-bad: #b3261e;
-  --color-gold: #d18a0f;
+  --color-table: #e9e2d0;
+  --color-paper: #fffdf6;
+  --color-ink: #1d2a6d;
+  --color-muted: #5b6390;
+  --color-rule: #c9c4b0;
+  --color-marker: #ffd23f;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-ticket: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-table);
   color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-ticket);
   -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* A slip of paper with a torn bottom edge. */
+  .ticket {
+    position: relative;
+    background: var(--color-paper);
+    padding: 1.25rem 1.25rem 1.5rem;
+    --tooth: 7px;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  }
+  .perforation { border-top: 2px dashed var(--color-rule); }
+  .label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); }
+  .stamp {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 3px double var(--color-ink); border-radius: 999px; transform: rotate(-7deg);
+    font-family: var(--font-display); font-weight: 700; line-height: 1;
+  }
+  .button {
+    display: block; width: 100%; text-align: center; background: var(--color-ink); color: var(--color-paper);
+    padding: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+    box-shadow: 4px 4px 0 var(--color-marker);
+  }
+  .button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .back { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 4px; }
+  .field {
+    display: block; width: 100%; background: transparent; border-bottom: 2px solid var(--color-ink);
+    padding: 0.5rem 0; font-family: var(--font-display); font-size: 1.15rem;
+  }
+  .field:focus { outline: none; background: color-mix(in srgb, var(--color-marker) 25%, transparent); }
 }

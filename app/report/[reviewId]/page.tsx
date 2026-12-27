@@ -12,10 +12,10 @@ export default async function ReportScreen({ params }: { params: Promise<{ revie
   if (!review) notFound();
 
   return (
-    <div className="mx-auto max-w-lg">
-      <Link href={`/restaurant/${review.restaurant_id}`} className="text-sm text-brand underline underline-offset-4">‹ Back to reviews</Link>
-      <h1 className="mt-4 text-2xl font-bold">Report a review</h1>
-      <blockquote className="mt-3 break-words border-l-2 border-line pl-3 text-muted">{review.comment}</blockquote>
+    <div>
+      <Link href={`/restaurant/${review.restaurant_id}`} className="back">‹ Back to reviews</Link>
+      <h1 className="mt-4 font-display text-3xl font-bold">Report a review</h1>
+      <blockquote className="mt-3 break-words border-l-2 border-rule pl-3 font-display italic">{review.comment}</blockquote>
       <ReportForm reviewId={id} />
     </div>
   );

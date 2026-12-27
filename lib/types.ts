@@ -1,9 +1,14 @@
+export const TAGS = ["Food", "Service", "Price", "Wait time", "Cleanliness"] as const;
+export const COMMENT_MIN = 10;
+
 export type Review = {
   id: number;
   rating: number;
   comment: string;
   createdAt: string;
   reviewerName: string;
+  dish: string | null;
+  tags: string[];
 };
 
 export type Restaurant = {
@@ -11,25 +16,36 @@ export type Restaurant = {
   name: string;
   cuisine: string;
   area: string;
-  art: string;
   isSample: boolean;
 };
 
 export type Stats = {
   averageRating: number | null;
   totalReviews: number;
-  starPercent: number; // width of the filled stars
+  earlyDays: boolean; // too few reviews to lean on
+  likedCount: number; // reviews of 4 or 5
 };
 
-export type RestaurantCard = Restaurant & Stats & { latestComment: string | null; latestName: string | null };
+export type RestaurantCard = Restaurant & Stats & {
+  topDish: string | null;
+  latestComment: string | null;
+  latestName: string | null;
+};
 
 export type RestaurantPage = Restaurant &
   Stats & {
+    recentRating: number | null; // last 30 days, only when it is worth comparing
     breakdown: { stars: number; count: number; percent: number }[];
+    dishes: { dish: string; count: number }[];
+    praised: { tag: string; count: number }[];
+    criticised: { tag: string; count: number }[];
     latestReview: Review | null;
     reviews: Review[]; // every review except the latest, newest first
-    sorted: Review[]; // every review, in the order asked for
+    listed: Review[]; // what the page shows: filtered and ordered as asked
   };
 
-export const SORTS = { newest: "Newest first", highest: "Highest rated", lowest: "Lowest rated" } as const;
+export const SORTS = { newest: "Newest", highest: "Highest", lowest: "Lowest" } as const;
 export type Sort = keyof typeof SORTS;
+
+export const ORDERS = { best: "Best bet", busy: "Most reviewed", fresh: "Just reviewed" } as const;
+export type Order = keyof typeof ORDERS;

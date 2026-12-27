@@ -23,21 +23,21 @@ export function ReportForm({ reviewId }: { reviewId: number }) {
     }
   }
 
-  if (done) return <p role="status" className="mt-6 font-semibold">Thanks, your report was saved.</p>;
+  if (done) return <p role="status" className="mt-6 font-semibold">Thanks, your report was saved. A review reported by three people is hidden.</p>;
 
   return (
     <form onSubmit={submit} className="mt-6">
       <fieldset className="space-y-2">
         <legend className="mb-2 font-semibold">Why are you reporting it?</legend>
         {["Spam", "Offensive", "Not about this place", "Something else"].map((r) => (
-          <label key={r} className="flex items-center gap-3 rounded-lg border border-line bg-white p-3">
-            <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-brand" />
+          <label key={r} className="flex items-center gap-3 border-2 border-ink bg-paper p-3 has-checked:bg-marker">
+            <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-ink" />
             {r}
           </label>
         ))}
       </fieldset>
-      {message && <p role="alert" className="mt-3 font-semibold text-bad">{message}</p>}
-      <button disabled={!reason} className="mt-5 w-full rounded-lg bg-brand py-3 font-bold text-white disabled:opacity-40">Send report</button>
+      {message && <p role="alert" className="mt-3 bg-marker p-2 font-bold">{message}</p>}
+      <button disabled={!reason} className="button mt-5">Send report</button>
     </form>
   );
 }
