@@ -47,9 +47,9 @@ export default async function RestaurantScreen({
         {/* The bill: the verdict first, then what to order, then how the score adds up. */}
         <div className="min-w-0">
           <figure className="relative">
-            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.25rem]" />
+            <Photo src={r.photoUrl} className="h-44 w-full rounded-t-[1.75rem]" />
             {r.photoCredit && (
-              <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-paper">
+              <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] text-white backdrop-blur-md">
                 Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="underline">{r.photoCredit}</a>, cropped
               </figcaption>
             )}
@@ -92,9 +92,9 @@ export default async function RestaurantScreen({
                   <ul className="mt-1">
                     {r.breakdown.map((b) => (
                       <li key={b.stars}>
-                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-paper/60 ${stars === b.stars ? "bg-paper font-bold" : ""}`}>
+                        <Link href={href(sort, stars === b.stars ? null : b.stars)} scroll={false} aria-label={`Show ${b.stars} out of 5 reviews, ${b.count}`} className={`flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm hover:bg-paper/40 ${stars === b.stars ? "bg-paper/70 font-bold" : ""}`}>
                           <span className="w-24 shrink-0">{VERDICTS[b.stars - 1]}</span>
-                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
+                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper/70"><span className="block h-full rounded-full bg-ink" style={{ width: `${b.percent}%` }} /></span>
                           <span className="w-5 text-right font-ticket">{b.count}</span>
                           <span aria-hidden>›</span>
                         </Link>
@@ -145,7 +145,7 @@ export default async function RestaurantScreen({
                     {(review.dish || review.tags.length > 0) && (
                       <p className="mt-3 flex flex-wrap gap-2 text-sm">
                         {review.dish && <span className="break-all rounded-full bg-marker px-2.5 py-0.5 font-semibold">Had: {review.dish}</span>}
-                        {review.tags.map((tag) => <span key={tag} className="rounded-full border border-rule px-2.5 py-0.5">{tag}</span>)}
+                        {review.tags.map((tag) => <span key={tag} className="rounded-full border border-ink/20 px-2.5 py-0.5">{tag}</span>)}
                       </p>
                     )}
                     <p className="perforation mt-3 flex justify-between gap-3 pt-2 text-sm text-muted">
@@ -160,7 +160,7 @@ export default async function RestaurantScreen({
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 border-t border-rule bg-table/80 px-4 pt-3 backdrop-blur-xl pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 z-30 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <Link href={`/review/${r.id}`} className="button">Write a review</Link>
       </div>
     </>

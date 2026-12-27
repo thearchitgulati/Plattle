@@ -16,7 +16,7 @@ export default async function ReportScreen({ params }: { params: Promise<{ revie
     <div className="mx-auto max-w-xl">
       <Link href={`/restaurant/${review.restaurant_id}`} className="back"><Chevron />Back to reviews</Link>
       <h1 className="mt-4 font-display text-3xl font-bold tracking-tight">Report a review</h1>
-      <blockquote className="mt-3 break-words rounded-2xl bg-paper p-4">{review.comment}</blockquote>
+      <blockquote className="mt-3 break-words glass rounded-2xl p-4">{review.comment}</blockquote>
       <ReportForm reviewId={id} />
     </div>
   );

@@ -23,7 +23,7 @@ export function QuerySelect({ label, value, options }: {
             const next = options.find((o) => o.value === e.target.value);
             if (next) startTransition(() => router.push(next.href, { scroll: false }));
           }}
-          className="h-11 w-full cursor-pointer appearance-none rounded-xl bg-paper pl-3.5 pr-9 font-semibold shadow-sm"
+          className="h-11 w-full cursor-pointer appearance-none glass rounded-full pl-4 pr-9 font-semibold"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
