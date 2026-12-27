@@ -25,6 +25,9 @@ function tone(position: number) {
   return `rgb(${TONES[low].map((c, i) => Math.round(c + (TONES[low + 1][i] - c) * mix)).join(" ")})`;
 }
 
+// The demo plays once; only reloading the page brings it back.
+let demoPlayed = false;
+
 export function RatingSlider({ value, onChange }: { value: number; onChange: (rating: number) => void }) {
   const [drag, setDrag] = useState<number | null>(null); // where the handle is between ratings
   const [burst, setBurst] = useState(0);
@@ -37,10 +40,10 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
   const [touched, setTouched] = useState(false);
   const idle = value === 0 && !touched;
   useEffect(() => {
-    if (!idle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!idle || demoPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
-    let wait: ReturnType<typeof setTimeout>;
     const play = () => {
+      demoPlayed = true;
       const start = performance.now();
       const step = (now: number) => {
         const at = Math.max(0, now - start);
@@ -49,12 +52,11 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
           id = requestAnimationFrame(step);
         } else {
           setDemo(null);
-          wait = setTimeout(play, 4000); // show it again if still untouched
         }
       };
       id = requestAnimationFrame(step);
     };
-    wait = setTimeout(play, 700);
+    const wait = setTimeout(play, 700);
     return () => { clearTimeout(wait); cancelAnimationFrame(id); setDemo(null); };
   }, [idle]);
 
@@ -124,7 +126,7 @@ export function RatingSlider({ value, onChange }: { value: number; onChange: (ra
       </div>
 
       <div className="relative mt-2" style={{ "--step": position - 1 } as CSSProperties}>
-        {idle && <span aria-hidden className="slider-halo" />}
+        {showing && <span aria-hidden className="slider-halo" />}
         <input
           id="rating"
           type="range"
