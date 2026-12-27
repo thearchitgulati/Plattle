@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CENTRES, CITY_COOKIE } from "@/lib/cities";
 import { NudgeArrow } from "./nudge-arrow";
@@ -32,6 +32,8 @@ function useCity() {
 export function CityPicker({ cities, city }: { cities: string[]; city: string }) {
   const { pick, pending } = useCity();
   const asked = useSearchParams().get("city");
+  // Only the home page leaves room for the pointer; elsewhere it would cover the page.
+  const home = usePathname() === "/";
   const [note, setNote] = useState("");
   const value = asked && cities.includes(asked) ? asked : city;
   // Only runs when asked for. The position never leaves the browser.
@@ -68,7 +70,7 @@ export function CityPicker({ cities, city }: { cities: string[]; city: string })
         <option value="locate">Use my location</option>
       </select>
       <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">⌄</span>
-      {!value && !note && (
+      {home && !value && !note && (
         <span aria-hidden className="nudge pointer-events-none absolute right-6 top-10 flex items-end gap-1 whitespace-nowrap text-tomato">
           <span className="font-display text-base font-black italic">Choose your city</span>
           <NudgeArrow className="mb-2" />

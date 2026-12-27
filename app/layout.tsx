@@ -31,8 +31,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <header className="relative z-40 border-b border-rule pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="logo inline-block whitespace-nowrap font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
+            <Link href="/" className="logo inline-block whitespace-nowrap leading-[2.75rem] font-display text-xl font-bold tracking-tight">Zomato <span className="text-tomato dark:text-marker">Lite</span></Link>
             <div className="flex items-center gap-4">
               <span className="hidden text-sm md:block">Real meals, real talk</span>
               {cities.length > 0 && <Suspense><CityPicker cities={cities} city={city ?? ""} /></Suspense>}

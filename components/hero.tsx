@@ -32,10 +32,10 @@ export function Hero({ city, places, menu }: { city: string | null; places: Rest
           Know what to order, <span className="underline-gold text-tomato">before you sit down.</span>
         </h1>
         <p className="mt-5 max-w-md text-lg text-muted">Dishes picked by people who ate them. No adverts, no sign-up to look.</p>
-        <dl className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-rule pt-5">
+        <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-rule pt-5">
           {[[places.length, "places"], [reviews, "honest reviews"], [local.length, "dishes recommended"]].map(([n, label]) => (
             <div key={label} className="flex flex-col-reverse justify-end">
-              <dt className="text-sm text-muted">{label}</dt>
+              <dt className="text-xs text-muted sm:text-sm">{label}</dt>
               <dd className="font-display text-3xl font-black">{n}</dd>
             </div>
           ))}
