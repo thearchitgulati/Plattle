@@ -197,13 +197,24 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 .star-slider::-moz-range-track { height: 0.75rem; border-radius: 999px; background: var(--track); }
 .star-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 3rem; height: 3rem; border-radius: 999px; border: 0;
   background: #fff var(--thumb-star) center / 2rem no-repeat; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.06);
-  transition: scale .2s cubic-bezier(.3, 1.6, .5, 1), rotate .25s ease; rotate: calc(var(--step) * 72deg); margin-top: -1.125rem; }
+  transition: scale .2s cubic-bezier(.3, 1.6, .5, 1); rotate: calc(var(--step) * 72deg); margin-top: -1.125rem; }
 .star-slider::-moz-range-thumb { -webkit-appearance: none; appearance: none; width: 3rem; height: 3rem; border-radius: 999px; border: 0;
   background: #fff var(--thumb-star) center / 2rem no-repeat; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.06);
-  transition: scale .2s cubic-bezier(.3, 1.6, .5, 1), rotate .25s ease; rotate: calc(var(--step) * 72deg); }
+  transition: scale .2s cubic-bezier(.3, 1.6, .5, 1); rotate: calc(var(--step) * 72deg); }
 .star-slider:active::-webkit-slider-thumb { scale: 1.18; }
 .star-slider:active::-moz-range-thumb { scale: 1.18; }
 .star-slider.unrated::-webkit-slider-thumb { rotate: 0deg; }
+.star-slider { touch-action: pan-y; }
+.tick { cursor: pointer; transition: scale .2s cubic-bezier(.3, 1.6, .5, 1), background-color .2s ease; }
+.tick:active { scale: 0.85; }
+@media (hover: hover) { .tick:hover { scale: 1.15; } }
+@keyframes spark { from { transform: rotate(var(--turn)) translateY(0) scale(0.3); } 70% { opacity: 1; } to { transform: rotate(var(--turn)) translateY(calc(var(--far) * -1)) scale(1.1); opacity: 0; } }
+.spark { margin: -10px 0 0 -10px; animation: spark .9s cubic-bezier(.2, .8, .4, 1) forwards; }
+@keyframes face-pop { 50% { transform: scale(1.18) rotate(-6deg); } }
+.face-pop { animation: face-pop .45s ease-out; }
+@keyframes face-shake { 20%, 60% { transform: translateX(-7px) rotate(-5deg); } 40%, 80% { transform: translateX(7px) rotate(5deg); } }
+.face-shake { animation: face-shake .45s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .spark { display: none; } }
 @keyframes drop { from { opacity: 0; scale: 1.4; rotate: -6deg; } }
 .verdict { animation: drop .25s ease-out; }
 

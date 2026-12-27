@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { myReview, remember } from "@/lib/my-review";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
 import { Chevron } from "./chevron";
-import { VERDICTS } from "./rating";
+import { RatingSlider } from "./rating-slider";
 
 export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
   restaurantId: number; restaurantName: string; editId?: number | null;
@@ -109,32 +109,7 @@ export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
 
           <fieldset className="perforation mt-4 pt-4">
             <legend className="sr-only">How was it?</legend>
-            <p aria-hidden className="label mb-1">How was it?</p>
-            {/* Stars fill up to the one under the pointer, or else the one chosen. */}
-            {/* Nothing is chosen until the slider is touched; until then the star is grey. */}
-            <input
-              id="rating"
-              type="range"
-              min={1}
-              max={5}
-              step={1}
-              value={rating || 3}
-              aria-label="Your rating, 1 to 5"
-              aria-valuetext={rating ? `${rating} out of 5, ${VERDICTS[rating - 1]}` : "Not rated yet"}
-              onChange={(e) => rate(Number(e.target.value))}
-              // Letting go where the handle already sits fires no change, so take the value here too.
-              onPointerUp={(e) => rate(Number(e.currentTarget.value))}
-              className={`star-slider ${rating ? "" : "unrated"}`}
-              style={{ "--step": (rating || 1) - 1 } as CSSProperties}
-            />
-            <div aria-hidden className="flex justify-between px-[1.125rem] text-xs font-semibold text-muted">
-              {[1, 2, 3, 4, 5].map((n) => <span key={n} className="w-3 text-center">{n}</span>)}
-            </div>
-            <p aria-live="polite" className="mt-3 min-h-8 text-center">
-              {rating > 0
-                ? <span key={rating} className="verdict inline-block rounded-full bg-marker px-3 py-0.5 font-display text-lg font-bold">{VERDICTS[rating - 1]}</span>
-                : <span className="text-sm text-muted">Slide the star to rate it.</span>}
-            </p>
+            <RatingSlider value={rating} onChange={rate} />
           </fieldset>
 
           <fieldset className="perforation mt-4 pt-4">
