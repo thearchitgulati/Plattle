@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
 import { Stamp, Stars, VERDICTS } from "@/components/rating";
 import { Chevron } from "@/components/chevron";
+import { MyReviewExtras } from "@/components/my-review-extras";
 import { ShareButton } from "@/components/share-button";
 import { tint } from "@/components/tints";
 import { QuerySelect } from "@/components/query-select";
@@ -146,7 +147,7 @@ export default async function RestaurantScreen({
               const mine = review.id === posted;
               const latest = review.id === r.latestReview?.id;
               return (
-                <li key={review.id} id={`review-${review.id}`} className="lift rise scroll-mt-20">
+                <li key={review.id} id={`review-${review.id}`} className="lift rise relative scroll-mt-20">
                   <article className={`ticket ${mine ? "!bg-fresh" : ""}`}>
                     <div className="label flex items-center justify-between gap-3">
                       <span>{mine ? "Yours" : latest ? `Latest · ${VERDICTS[review.rating - 1]}` : VERDICTS[review.rating - 1]}</span>
@@ -160,10 +161,11 @@ export default async function RestaurantScreen({
                       </p>
                     )}
                     <p className="perforation mt-3 flex justify-between gap-3 pt-2 text-sm text-muted">
-                      <span className="min-w-0 break-words">{review.reviewerName} · {when.format(new Date(review.createdAt))}</span>
+                      <span className="min-w-0 break-words">{review.reviewerName} · {when.format(new Date(review.createdAt))}{review.edited && " · edited"}</span>
                       <Link href={`/report/${review.id}`} className="pill -my-1 py-1">Report</Link>
                     </p>
                   </article>
+                  <MyReviewExtras reviewId={review.id} />
                 </li>
               );
             })}

@@ -18,6 +18,7 @@ async function run(name) {
 if (existing.length === 0) await run("./schema.sql");
 await run("./upgrade.sql");
 await run("./upgrade-rules.sql");
+await run("./upgrade-edit.sql");
 await run("./upgrade-places.sql");
 await run("./upgrade-cities.sql");
 await run("./upgrade-photos.sql");

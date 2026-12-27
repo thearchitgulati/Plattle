@@ -3,23 +3,28 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { myReview, remember } from "@/lib/my-review";
 import { COMMENT_MIN, TAGS } from "@/lib/types";
 import { Chevron } from "./chevron";
 import { VERDICTS } from "./rating";
 
-export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: number; restaurantName: string }) {
+export function ReviewForm({ restaurantId, restaurantName, editId = null }: {
+  restaurantId: number; restaurantName: string; editId?: number | null;
+}) {
+  // Filled only when editing the review this tab posted.
+  const [old] = useState(() => (editId !== null && myReview()?.reviewId === editId ? myReview() : null));
   const router = useRouter();
   const requestId = useRef<string | null>(null);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [name, setName] = useState("");
-  const [dish, setDish] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
+  const [rating, setRating] = useState(old?.rating ?? 0);
+  const [comment, setComment] = useState(old?.comment ?? "");
+  const [name, setName] = useState(old?.name ?? "");
+  const [dish, setDish] = useState(old?.dish ?? "");
+  const [tags, setTags] = useState<string[]>(old?.tags ?? []);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"editing" | "sending" | "sent">("editing");
 
   // Warn before a reload or closed tab throws away what was typed.
-  const unsent = comment !== "" && status !== "sent";
+  const unsent = comment !== (old?.comment ?? "") && status !== "sent";
   useEffect(() => {
     if (!unsent) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -54,16 +59,17 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
     }
     setError(null);
     setStatus("sending");
-    requestId.current ??= crypto.randomUUID(); // kept for retries, so one form posts once
+    requestId.current ??= old?.requestId ?? crypto.randomUUID(); // kept for retries, so one form posts once
     try {
       const res = await fetch("/api/reviews", {
-        method: "POST",
+        method: old ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ restaurantId, rating, comment, name, dish, tags, requestId: requestId.current }),
+        body: JSON.stringify({ restaurantId, reviewId: old?.reviewId, rating, comment, name, dish, tags, requestId: requestId.current }),
       });
       const body = await res.json();
       if (res.ok) {
         setStatus("sent");
+        remember({ reviewId: body.reviewId, requestId: requestId.current, restaurantId, rating, comment, name, dish, tags });
         router.replace(`/restaurant/${restaurantId}?posted=${body.reviewId}`); // Back should not return to a sent form
         router.refresh();
         return;
@@ -73,6 +79,15 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
       setError("Could not send your review. Please try again.");
     }
     setStatus("editing");
+  }
+
+  if (editId !== null && !old) {
+    return (
+      <>
+        <p className="mb-3">Editing ends when the page is refreshed, so this review can no longer be changed.</p>
+        <Link href={`/restaurant/${restaurantId}`} className="back"><Chevron />Back to reviews</Link>
+      </>
+    );
   }
 
   return (
@@ -89,7 +104,7 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
 
       <div className="lift mt-3">
         <form onSubmit={submit} noValidate className="ticket">
-          <p className="label">You’re reviewing</p>
+          <p className="label">{old ? "You’re editing your review of" : "You’re reviewing"}</p>
           <h1 className="break-words font-display text-3xl font-bold">{restaurantName}</h1>
 
           <fieldset className="perforation mt-4 pt-4">
@@ -142,7 +157,9 @@ export function ReviewForm({ restaurantId, restaurantName }: { restaurantId: num
           {error && <p role="alert" className="mt-4 rounded-2xl bg-marker p-3 font-bold">{error}</p>}
 
           <button type="submit" disabled={status !== "editing"} className="button mt-6">
-            {status === "sent" ? "Posted!" : status === "sending" ? "Posting…" : "Post review"}
+            {old
+              ? status === "editing" ? "Save changes" : "Saving…"
+              : status === "sent" ? "Posted!" : status === "sending" ? "Posting…" : "Post review"}
           </button>
         </form>
       </div>

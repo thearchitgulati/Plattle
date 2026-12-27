@@ -8,26 +8,33 @@ function reject(error: string, status = 400) {
   return Response.json({ error }, { status });
 }
 
+// The same rules for a new review and an edited one. Returns what is wrong, or null.
+function problem({ rating, comment, name, dish, tags }: Record<string, unknown>): string | null {
+  if (!Number.isInteger(rating) || (rating as number) < 1 || (rating as number) > 5) {
+    return ("Rating must be a whole number from 1 to 5");
+  }
+  if (typeof comment !== "string" || comment.trim() === "") return ("Comment cannot be empty");
+  const text = (comment as string).trim();
+  if (text.length < COMMENT_MIN) return (`Say a little more, at least ${COMMENT_MIN} characters`);
+  if (text.length > 1000) return ("Comment must be 1,000 characters or fewer");
+  if (typeof name !== "string" || name.trim().length > 40) return ("Name must be 40 characters or fewer");
+  if (typeof dish !== "string" || dish.trim().length > 40) return ("Dish must be 40 characters or fewer");
+  if (!Array.isArray(tags) || !tags.every((t) => (TAGS as readonly string[]).includes(t))) {
+    return ("Unknown tag");
+  }
+  // The database cannot store the NUL character; without this it answers 500.
+  if ([text, name, dish].some((value) => value.includes("\u0000"))) return ("Text contains a character we cannot save");
+  return null;
+}
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return reject("Request body must be JSON");
 
   const { restaurantId, rating, comment, name = "", dish = "", tags = [], requestId = null } = body;
-
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return reject("Rating must be a whole number from 1 to 5");
-  }
-  if (typeof comment !== "string" || comment.trim() === "") return reject("Comment cannot be empty");
+  const wrong = problem({ rating, comment, name, dish, tags });
+  if (wrong) return reject(wrong);
   const text = comment.trim();
-  if (text.length < COMMENT_MIN) return reject(`Say a little more, at least ${COMMENT_MIN} characters`);
-  if (text.length > 1000) return reject("Comment must be 1,000 characters or fewer");
-  if (typeof name !== "string" || name.trim().length > 40) return reject("Name must be 40 characters or fewer");
-  if (typeof dish !== "string" || dish.trim().length > 40) return reject("Dish must be 40 characters or fewer");
-  if (!Array.isArray(tags) || !tags.every((t) => (TAGS as readonly string[]).includes(t))) {
-    return reject("Unknown tag");
-  }
-  // The database cannot store the NUL character; without this it answers 500.
-  if ([text, name, dish].some((value) => value.includes("\u0000"))) return reject("Text contains a character we cannot save");
   if (requestId !== null && (typeof requestId !== "string" || !UUID.test(requestId))) {
     return reject("requestId must be a UUID");
   }
@@ -78,4 +85,31 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ success: true, reviewId: review.id }, { status: 201 });
+}
+
+// Editing needs the random key the writer's page made when posting. It is never
+// sent to readers, and the page forgets it on refresh.
+export async function PATCH(request: Request) {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") return reject("Request body must be JSON");
+
+  const { reviewId, requestId, rating, comment, name = "", dish = "", tags = [] } = body;
+  const wrong = problem({ rating, comment, name, dish, tags });
+  if (wrong) return reject(wrong);
+  if (!isId(reviewId) || typeof requestId !== "string" || !UUID.test(requestId)) return reject("This review cannot be edited", 403);
+
+  const text = comment.trim();
+  const sql = db();
+  const [mine] = await sql`
+    SELECT restaurant_id FROM visible_reviews WHERE id = ${reviewId} AND request_id = ${requestId}`;
+  if (!mine) return reject("This review cannot be edited", 403);
+  const [copy] = await sql`
+    SELECT 1 FROM reviews WHERE restaurant_id = ${mine.restaurant_id} AND LOWER(comment) = LOWER(${text}) AND id <> ${reviewId}`;
+  if (copy) return reject("Someone has already posted those exact words here", 409);
+
+  await sql`
+    UPDATE reviews SET rating = ${rating}, comment = ${text}, reviewer_name = ${name.trim() || null},
+      dish = ${dish.trim() || null}, tags = ${[...new Set(tags as string[])]}, edited_at = NOW()
+    WHERE id = ${reviewId} AND request_id = ${requestId}`;
+  return Response.json({ success: true, reviewId });
 }

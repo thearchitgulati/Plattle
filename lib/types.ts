@@ -9,6 +9,7 @@ export type Review = {
   reviewerName: string;
   dish: string | null;
   tags: string[];
+  edited: boolean;
 };
 
 export type Restaurant = {

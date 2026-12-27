@@ -86,12 +86,12 @@ export async function getRestaurant(
       WHERE v.restaurant_id = ${id} AND v.rating <> 3
       GROUP BY t.tag, good ORDER BY count DESC, t.tag`,
     sql`
-      SELECT id, rating, comment, created_at AS "createdAt", dish, tags,
+      SELECT id, rating, comment, created_at AS "createdAt", dish, tags, edited_at IS NOT NULL AS edited,
              COALESCE(reviewer_name, 'Guest') AS "reviewerName"
       FROM visible_reviews WHERE restaurant_id = ${id}
       ORDER BY created_at DESC, id DESC`,
     sql`
-      SELECT id, rating, comment, created_at AS "createdAt", dish, tags,
+      SELECT id, rating, comment, created_at AS "createdAt", dish, tags, edited_at IS NOT NULL AS edited,
              COALESCE(reviewer_name, 'Guest') AS "reviewerName"
       FROM visible_reviews
       WHERE restaurant_id = ${id} AND (${stars}::int IS NULL OR rating = ${stars}::int)
