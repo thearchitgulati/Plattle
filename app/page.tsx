@@ -78,7 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ b
         })}
       </ol>
       <p className="mt-6 text-center text-sm text-muted">
-        Photo credits are on each place&rsquo;s page.
+        Photos show dishes, not the actual restaurants.
       </p>
     </>
   );

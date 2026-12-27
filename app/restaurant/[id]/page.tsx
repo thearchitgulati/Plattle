@@ -46,14 +46,7 @@ export default async function RestaurantScreen({
       <div className="lg:grid lg:grid-cols-[380px_1fr] lg:items-start lg:gap-8">
         {/* The bill: the verdict first, then what to order, then how the score adds up. */}
         <div className="min-w-0">
-          <figure className="relative">
-            <Photo src={r.photoUrl} className="h-44 w-full" />
-            {r.photoCredit && (
-              <figcaption className="absolute bottom-0 right-0 bg-black/70 px-2 py-0.5 text-[11px] text-white">
-                Dish photo: <a href={r.photoPage ?? undefined} target="_blank" rel="noreferrer" className="pill !px-1">{r.photoCredit}</a>, cropped
-              </figcaption>
-            )}
-          </figure>
+          <Photo src={r.photoUrl} className="h-44 w-full" />
 
           <div className="lift">
             <section className={`ticket ${tint(r.id)}`}>
