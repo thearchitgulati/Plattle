@@ -184,22 +184,20 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 .ribbon:hover ul { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .fall { display: none; } }
 
-/* Picking a rating: a dial of marks with a star riding over them. */
-.dial-input {
-  -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
-  margin: 0; background: transparent; cursor: grab; touch-action: pan-y;
+/* Picking a rating: a tall capsule that fills, with a star riding the end. */
+.capsule {
+  position: relative; height: 4rem; overflow: hidden; border-radius: 999px; cursor: grab; touch-action: pan-y; user-select: none;
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  transition: scale .3s cubic-bezier(.3, 1.6, .5, 1);
 }
-.dial-input:active { cursor: grabbing; }
-/* The handle is unseen: the star and the swelling marks show where it is. */
-.dial-input::-webkit-slider-thumb { -webkit-appearance: none; width: 3rem; height: 5rem; opacity: 0; }
-.dial-input::-moz-range-thumb { width: 3rem; height: 5rem; opacity: 0; border: 0; }
-.dial:has(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-ink) 60%, transparent); outline-offset: 2px; border-radius: 1rem; }
-.dial-star {
-  position: absolute; top: 0; left: calc(1.5rem + (100% - 3rem) * var(--step) / 4); translate: -50% 0;
-  pointer-events: none; transition: scale .25s cubic-bezier(.3, 1.6, .5, 1);
+.capsule.dragging { cursor: grabbing; scale: 1.02 1.1; }
+.capsule:has(:focus-visible) { outline: 3px solid color-mix(in srgb, var(--color-ink) 60%, transparent); outline-offset: 3px; }
+.capsule-fill { position: absolute; inset: 0 auto 0 0; width: calc(4rem + (100% - 4rem) * var(--step) / 4); border-radius: 999px; }
+.capsule-knob {
+  position: absolute; top: 0.375rem; left: calc(0.375rem + (100% - 4rem) * var(--step) / 4);
+  display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center;
+  border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 0.22); pointer-events: none;
 }
-.dial.dragging .dial-star { scale: 1.3; }
-.mark { transition: height .16s ease-out, background-color .16s ease; }
 .tick { cursor: pointer; transition: scale .2s cubic-bezier(.3, 1.6, .5, 1), background-color .2s ease; }
 .tick:active { scale: 0.85; }
 @media (hover: hover) { .tick:hover { scale: 1.15; } }
@@ -210,7 +208,7 @@ a.lift:active .stamp { transform: rotate(-7deg) scale(0.92); }
 @keyframes face-shake { 20%, 60% { transform: translateX(-7px) rotate(-5deg); } 40%, 80% { transform: translateX(7px) rotate(5deg); } }
 .face-shake { animation: face-shake .45s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
-@media (prefers-reduced-motion: reduce) { .mark, .dial-star { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .capsule { transition: none; } }
 @keyframes drop { from { opacity: 0; scale: 1.4; rotate: -6deg; } }
 .verdict { animation: drop .25s ease-out; }
 
