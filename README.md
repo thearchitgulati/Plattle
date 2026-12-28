@@ -29,8 +29,6 @@ A star rating tells you whether a place is good, not what to order when you get 
 - **Privacy:** no tracking cookies; network addresses are kept only as a keyed fingerprint
 - **Shipping:** deployed on Vercel from `main`
 
-Built with AI assistance (Claude Code): I set the direction, made the product calls and reviewed the results.
-
 ## About
 
 A learning project by Archit Gulati. Some restaurants and reviews are fictional. Photos are from [Unsplash](https://unsplash.com) and do not show the actual restaurants.
