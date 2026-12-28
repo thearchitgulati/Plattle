@@ -1,54 +1,38 @@
 # Plattle
 
-Know what to order before you go. Short reviews from people who ate there, with the dishes doing the talking.
+**Know what to order before you go.** A restaurant review app I designed, built and shipped end to end, as a product manager who also builds.
 
-**Live:** https://zomato-lite-three-tau.vercel.app
+**Try it:** https://zomato-lite-three-tau.vercel.app
 
 ![Plattle home page](docs/home.png)
 
-> A learning project. Some restaurants and reviews are fictional and exist only to show how the product works.
+## The problem
 
-## Features
+A star rating tells you whether a place is good, not what to order when you get there. Plattle puts the dish first: short reviews from people who ate there, and a "Must try" pick on each place.
 
-- Browse places by city, or let the browser pick the nearest one (your position never leaves your device)
-- Post a review with a rating, comment, dish and tags, no account needed
-- Edit your review until you refresh the page
-- Report a review; three different reporters hide it
-- Spam limits: one review per place per day, five per hour, no copy-pasted comments
+## Product decisions
 
-## Built with
-
-Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Neon Postgres, hosted on Vercel.
-
-## Run it locally
-
-You need Node.js 20.6 or newer and an empty [Neon](https://neon.tech) database.
-
-1. Create `.env.local` containing `DATABASE_URL=<your Neon connection string>`
-2. `npm install`
-3. `npm run db:setup` to create the tables and sample data
-4. `npm run dev`, then open http://localhost:3000
-
-## API
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/restaurants/:id` | One restaurant and its reviews |
-| `POST` | `/api/reviews` | Post a review |
-| `PATCH` | `/api/reviews` | Edit your own review |
-| `POST` | `/api/reports` | Report a review |
-
-## Layout
-
-| Folder | Contents |
+| Decision | Why |
 | --- | --- |
-| `app/` | Pages and API routes |
-| `components/` | UI components |
-| `lib/` | Database queries and shared logic |
-| `db/` | Schema, upgrades and sample data |
+| No account needed to review | Sign-up is the biggest hurdle to a first review |
+| "2 of 3 liked it · early days" on cards | A score from three people should not look as certain as one from three hundred |
+| Three different reporters hide a review | Moderation that works without a full-time moderator |
+| One review per place per day, five per hour, no copied comments | Limits spam without adding sign-up |
+| Location is used only on request and stays in the browser | Ask for no more data than the feature needs |
+| Fictional sample places are labelled | The demo should never mislead anyone choosing where to eat |
 
-Ratings and averages are computed from the reviews, never stored.
+## Technical work
 
-## Privacy and credits
+- **Full stack:** Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS 4
+- **Database:** Neon Postgres; ratings are computed from reviews, never stored
+- **Reliability:** a retried submission cannot create a duplicate review, and simultaneous posts cannot slip past the spam limits
+- **Privacy:** no tracking cookies; network addresses are kept only as a keyed fingerprint
+- **Shipping:** deployed on Vercel from `main`
 
-No accounts and no tracking cookies; see the [privacy page](https://zomato-lite-three-tau.vercel.app/privacy). Photos are from [Unsplash](https://unsplash.com) and do not show the actual restaurants.
+Built with AI assistance (Claude Code): I set the direction, made the product calls and reviewed the results.
+
+## About
+
+A learning project by Archit Gulati. Some restaurants and reviews are fictional. Photos are from [Unsplash](https://unsplash.com) and do not show the actual restaurants.
+
+© 2026 Archit Gulati. All rights reserved. The code is public to be read, not reused.
