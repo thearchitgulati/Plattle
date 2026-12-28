@@ -69,7 +69,9 @@ export function CityPicker({ cities, city }: { cities: string[]; city: string })
         {cities.map((c) => <option key={c} value={c}>{c}</option>)}
         <option value="locate">Use my location</option>
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">⌄</span>
+      <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-muted">
+        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="block"><path d="m1 1.5 5 5 5-5" /></svg>
+      </span>
       {home && !value && !note && (
         <span aria-hidden className="nudge pointer-events-none absolute right-6 top-10 flex items-end gap-1 whitespace-nowrap text-tomato">
           <span className="font-display text-base font-black italic">Choose your city</span>
