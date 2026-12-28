@@ -55,8 +55,8 @@ export function CityPicker({ cities, city }: { cities: string[]; city: string })
 
   return (
     <span className="relative">
-      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-tomato">
-        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 15s6-4.6 6-9A6 6 0 0 0 1 6c0 4.4 6 9 6 9Z" /><circle cx="7" cy="6" r="2" /></svg>
+      <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-tomato">
+        <svg width="14" height="17" viewBox="0 -1 14 17" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M7 15s6-4.6 6-9A6 6 0 0 0 1 6c0 4.4 6 9 6 9Z" /><circle cx="7" cy="6" r="2" /></svg>
       </span>
       <select
         aria-label="City"
